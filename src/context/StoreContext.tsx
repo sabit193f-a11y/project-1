@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { PRODUCTS } from '../data/products';
 import {
   AppPage,
@@ -8,6 +8,7 @@ import {
   PriceRangeFilter,
   Product,
   SortOption,
+  ThemeMode,
 } from '../types';
 import {
   addToCartState,
@@ -15,11 +16,19 @@ import {
   calculateCartTotals,
   parseShopQueryParams,
   removeCartItem,
+  ShopQueryState,
   updateCartItemQuantity,
 } from '../utils/storeLogic';
 
 const CART_STORAGE_KEY = 'twins_fashion_cart_v1';
 const WISHLIST_STORAGE_KEY = 'twins_fashion_wishlist_v1';
+const THEME_STORAGE_KEY = 'twins_fashion_theme_v1';
+
+const PAGE_EXIT_MS = 150;
+const PAGE_ENTER_MS = 270;
+
+export type NavigationDirection = 'forward' | 'back';
+export type TransitionPhase = 'idle' | 'exiting' | 'entering';
 
 interface NavigateOptions {
   productSlug?: string;
@@ -27,6 +36,7 @@ interface NavigateOptions {
   searchQuery?: string;
   priceRange?: PriceRangeFilter;
   sortBy?: SortOption;
+  direction?: NavigationDirection;
 }
 
 interface ShopFilterUpdate {
@@ -40,6 +50,9 @@ interface ShopFilterUpdate {
 interface StoreContextValue {
   page: AppPage;
   productSlug: string | null;
+  routeKey: string;
+  transitionPhase: TransitionPhase;
+  transitionDirection: NavigationDirection;
   shopCategory: FilterCategory;
   shopSearch: string;
   shopPriceRange: PriceRangeFilter;
@@ -80,9 +93,20 @@ interface StoreContextValue {
 
   toastMessage: string | null;
   showToast: (msg: string) => void;
+
+  theme: ThemeMode;
+  setTheme: (theme: ThemeMode) => void;
+  toggleTheme: () => void;
 }
 
 const StoreContext = createContext<StoreContextValue | undefined>(undefined);
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 function parsePath(pathname: string): { page: AppPage; productSlug: string | null } {
   const clean = pathname.replace(/\/+$/, '') || '/';
@@ -162,10 +186,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const [page, setPage] = useState<AppPage>(initialRoute.page);
   const [productSlug, setProductSlug] = useState<string | null>(initialRoute.productSlug);
+  const [transitionPhase, setTransitionPhase] = useState<TransitionPhase>('idle');
+  const [transitionDirection, setTransitionDirection] = useState<NavigationDirection>('forward');
   const [shopCategory, setShopCategoryState] = useState<FilterCategory>(initialShopState.category);
   const [shopSearch, setShopSearchState] = useState<string>(initialShopState.searchQuery);
   const [shopPriceRange, setShopPriceRangeState] = useState<PriceRangeFilter>(initialShopState.priceRange);
   const [shopSortBy, setShopSortByState] = useState<SortOption>(initialShopState.sortBy);
+
+  const navIndexRef = useRef<number>(
+    typeof window.history.state?.navIndex === 'number' ? window.history.state.navIndex : 0
+  );
+  const currentRouteRef = useRef<{ page: AppPage; productSlug: string | null }>({
+    page: initialRoute.page,
+    productSlug: initialRoute.productSlug,
+  });
+  const exitTimerRef = useRef<number | null>(null);
+  const enterTimerRef = useRef<number | null>(null);
 
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
@@ -192,6 +228,54 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [theme, setThemeState] = useState<ThemeMode>(() => {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch {
+      // Ignore storage read errors
+    }
+    return 'light';
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', theme === 'dark');
+    root.setAttribute('data-theme', theme);
+    root.style.colorScheme = theme;
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [theme]);
+
+  const setTheme = useCallback((nextTheme: ThemeMode) => {
+    setThemeState(nextTheme);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  useEffect(() => {
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    if (typeof window.history.state?.navIndex !== 'number') {
+      window.history.replaceState(
+        { ...(window.history.state || {}), navIndex: navIndexRef.current },
+        '',
+        currentUrl
+      );
+    }
+    return () => {
+      if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current);
+      if (enterTimerRef.current !== null) window.clearTimeout(enterTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    currentRouteRef.current = { page, productSlug };
+  }, [page, productSlug]);
 
   useEffect(() => {
     try {
@@ -224,23 +308,100 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     document.title = titles[page];
   }, [page, productSlug, shopCategory]);
 
-  useEffect(() => {
-    const handlePopState = () => {
-      const parsed = parsePath(window.location.pathname);
-      setPage(parsed.page);
-      setProductSlug(parsed.productSlug);
-      if (parsed.page === 'shop') {
-        const shopQuery = parseShopQueryParams(window.location.search);
-        setShopCategoryState(shopQuery.category);
-        setShopSearchState(shopQuery.searchQuery);
-        setShopPriceRangeState(shopQuery.priceRange);
-        setShopSortByState(shopQuery.sortBy);
+  const clearTransitionTimers = useCallback(() => {
+    if (exitTimerRef.current !== null) {
+      window.clearTimeout(exitTimerRef.current);
+      exitTimerRef.current = null;
+    }
+    if (enterTimerRef.current !== null) {
+      window.clearTimeout(enterTimerRef.current);
+      enterTimerRef.current = null;
+    }
+  }, []);
+
+  const applyShopState = useCallback((nextShopState?: Partial<ShopQueryState>) => {
+    if (!nextShopState) return;
+    if (nextShopState.category !== undefined) setShopCategoryState(nextShopState.category);
+    if (nextShopState.searchQuery !== undefined) setShopSearchState(nextShopState.searchQuery);
+    if (nextShopState.priceRange !== undefined) setShopPriceRangeState(nextShopState.priceRange);
+    if (nextShopState.sortBy !== undefined) setShopSortByState(nextShopState.sortBy);
+  }, []);
+
+  const runPageTransition = useCallback(
+    (
+      targetPage: AppPage,
+      targetSlug: string | null,
+      direction: NavigationDirection,
+      nextShopState?: Partial<ShopQueryState>
+    ) => {
+      clearTransitionTimers();
+
+      if (prefersReducedMotion()) {
+        if (targetPage === 'shop') {
+          applyShopState(nextShopState);
+        }
+        setPage(targetPage);
+        setProductSlug(targetSlug);
+        currentRouteRef.current = { page: targetPage, productSlug: targetSlug };
+        setTransitionPhase('idle');
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
       }
-      window.scrollTo({ top: 0, behavior: 'auto' });
+
+      setTransitionDirection(direction);
+      setTransitionPhase('exiting');
+
+      exitTimerRef.current = window.setTimeout(() => {
+        exitTimerRef.current = null;
+        if (targetPage === 'shop') {
+          applyShopState(nextShopState);
+        }
+        setPage(targetPage);
+        setProductSlug(targetSlug);
+        currentRouteRef.current = { page: targetPage, productSlug: targetSlug };
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        setTransitionPhase('entering');
+
+        enterTimerRef.current = window.setTimeout(() => {
+          enterTimerRef.current = null;
+          setTransitionPhase('idle');
+        }, PAGE_ENTER_MS);
+      }, PAGE_EXIT_MS);
+    },
+    [applyShopState, clearTransitionTimers]
+  );
+
+  useEffect(() => {
+    const handlePopState = (e: PopStateEvent) => {
+      const targetIndex = typeof e.state?.navIndex === 'number' ? e.state.navIndex : 0;
+      const direction: NavigationDirection = targetIndex < navIndexRef.current ? 'back' : 'forward';
+      navIndexRef.current = targetIndex;
+
+      const parsed = parsePath(window.location.pathname);
+      const shopQuery =
+        parsed.page === 'shop' ? parseShopQueryParams(window.location.search) : undefined;
+
+      setIsMobileMenuOpen(false);
+      setIsSearchOpen(false);
+      setIsCartOpen(false);
+      setQuickViewProduct(null);
+
+      const isSameRoute =
+        parsed.page === currentRouteRef.current.page &&
+        parsed.productSlug === currentRouteRef.current.productSlug;
+
+      if (isSameRoute) {
+        if (parsed.page === 'shop' && shopQuery) {
+          applyShopState(shopQuery);
+        }
+        return;
+      }
+
+      runPageTransition(parsed.page, parsed.productSlug, direction, shopQuery);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [applyShopState, runPageTransition]);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -267,9 +428,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const currentUrl = `${window.location.pathname}${window.location.search}`;
       if (currentUrl !== targetUrl) {
         if (replaceHistory) {
-          window.history.replaceState({}, '', targetUrl);
+          window.history.replaceState(
+            { ...(window.history.state || {}), navIndex: navIndexRef.current },
+            '',
+            targetUrl
+          );
         } else {
-          window.history.pushState({}, '', targetUrl);
+          navIndexRef.current += 1;
+          window.history.pushState({ navIndex: navIndexRef.current }, '', targetUrl);
         }
       }
     },
@@ -328,22 +494,36 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const navigateTo = useCallback(
     (targetPage: AppPage, options?: NavigateOptions) => {
       const nextSlug = options?.productSlug ?? null;
-      const nextShopState = {
-        category: options?.category !== undefined ? options.category : shopCategory,
-        searchQuery: options?.searchQuery !== undefined ? options.searchQuery : shopSearch,
-        priceRange: options?.priceRange !== undefined ? options.priceRange : shopPriceRange,
-        sortBy: options?.sortBy !== undefined ? options.sortBy : shopSortBy,
+      const direction: NavigationDirection = options?.direction ?? 'forward';
+      const preserveExistingFilters =
+        direction === 'back' && options?.category !== 'All';
+      const nextShopState: ShopQueryState = {
+        category:
+          options?.category !== undefined
+            ? options.category
+            : preserveExistingFilters
+              ? shopCategory
+              : 'All',
+        searchQuery:
+          options?.searchQuery !== undefined
+            ? options.searchQuery
+            : preserveExistingFilters
+              ? shopSearch
+              : '',
+        priceRange:
+          options?.priceRange !== undefined
+            ? options.priceRange
+            : preserveExistingFilters
+              ? shopPriceRange
+              : 'all',
+        sortBy:
+          options?.sortBy !== undefined
+            ? options.sortBy
+            : preserveExistingFilters
+              ? shopSortBy
+              : 'featured',
       };
 
-      if (targetPage === 'shop') {
-        if (options?.category !== undefined) setShopCategoryState(options.category);
-        if (options?.searchQuery !== undefined) setShopSearchState(options.searchQuery);
-        if (options?.priceRange !== undefined) setShopPriceRangeState(options.priceRange);
-        if (options?.sortBy !== undefined) setShopSortByState(options.sortBy);
-      }
-
-      setPage(targetPage);
-      setProductSlug(nextSlug);
       setIsMobileMenuOpen(false);
       setIsSearchOpen(false);
       setIsCartOpen(false);
@@ -354,11 +534,30 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const nextUrl = `${basePath}${query}`;
       const currentUrl = `${window.location.pathname}${window.location.search}`;
       if (currentUrl !== nextUrl) {
-        window.history.pushState({}, '', nextUrl);
+        navIndexRef.current += 1;
+        window.history.pushState({ navIndex: navIndexRef.current }, '', nextUrl);
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      const isSameRoute =
+        targetPage === currentRouteRef.current.page &&
+        nextSlug === currentRouteRef.current.productSlug;
+
+      if (isSameRoute) {
+        if (targetPage === 'shop') {
+          applyShopState(nextShopState);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      runPageTransition(
+        targetPage,
+        nextSlug,
+        direction,
+        targetPage === 'shop' ? nextShopState : undefined
+      );
     },
-    [shopCategory, shopPriceRange, shopSearch, shopSortBy]
+    [applyShopState, runPageTransition, shopCategory, shopPriceRange, shopSearch, shopSortBy]
   );
 
   const addToCart = useCallback(
@@ -389,14 +588,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const toggleWishlist = useCallback(
     (productId: string) => {
-      setWishlist((prev) => {
-        const exists = prev.includes(productId);
-        const next = exists ? prev.filter((id) => id !== productId) : [...prev, productId];
-        showToast(exists ? 'Removed from wishlist' : 'Saved to wishlist');
-        return next;
-      });
+      const exists = wishlist.includes(productId);
+      setWishlist((prev) =>
+        prev.includes(productId)
+          ? prev.filter((id) => id !== productId)
+          : [...prev, productId]
+      );
+      showToast(exists ? 'Removed from wishlist' : 'Saved to wishlist');
     },
-    [showToast]
+    [wishlist, showToast]
   );
 
   const removeFromWishlist = useCallback(
@@ -418,10 +618,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const cartTotals = useMemo(() => calculateCartTotals(cart), [cart]);
+  const routeKey = `${page}:${productSlug ?? ''}`;
 
   const value: StoreContextValue = {
     page,
     productSlug,
+    routeKey,
+    transitionPhase,
+    transitionDirection,
     shopCategory,
     shopSearch,
     shopPriceRange,
@@ -455,6 +659,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setIsMobileMenuOpen,
     toastMessage,
     showToast,
+    theme,
+    setTheme,
+    toggleTheme,
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

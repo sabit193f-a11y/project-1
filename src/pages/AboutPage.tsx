@@ -28,28 +28,28 @@ export function AboutPage() {
   const { navigateTo } = useStore();
 
   return (
-    <div className="bg-[#F5F4F1] text-[#080808]">
-      {/* Dark Editorial Hero */}
-      <section className="relative bg-[#080808] text-white overflow-hidden">
+    <div className="bg-theme-bg text-theme-text transition-colors duration-300">
+      {/* Editorial Hero */}
+      <section className="relative bg-theme-banner text-theme-text border-b border-theme-border overflow-hidden transition-colors duration-300">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7">
-              <p className="text-[11px] uppercase tracking-[0.24em] text-neutral-400">
+              <p className="text-[11px] uppercase tracking-[0.24em] text-theme-muted">
                 ABOUT TWINS FASHION
               </p>
-              <h1 className="mt-4 font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[0.98] uppercase">
+              <h1 className="mt-4 font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[0.98] uppercase text-theme-text">
                 MORE THAN FASHION.
                 <br />
                 IT&apos;S YOUR IDENTITY.
               </h1>
-              <p className="mt-6 text-base sm:text-lg text-neutral-300 leading-relaxed max-w-xl">
+              <p className="mt-6 text-base sm:text-lg text-theme-text-secondary leading-relaxed max-w-xl">
                 TWINS FASHION is a clothing brand focused on modern style, confidence, and everyday fashion. We believe that what you wear is a reflection of who you are.
               </p>
               <div className="mt-8 flex flex-wrap gap-3.5">
                 <button
                   type="button"
                   onClick={() => navigateTo('shop', { category: 'All' })}
-                  className="h-12 px-7 bg-white text-[#080808] text-xs font-semibold tracking-[0.18em] uppercase inline-flex items-center gap-2.5 hover:bg-neutral-200 transition-colors"
+                  className="h-12 px-7 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.18em] uppercase inline-flex items-center gap-2.5 hover:bg-theme-accent-hover transition-colors duration-300"
                 >
                   EXPLORE SHOP
                   <ArrowRight className="h-4 w-4" />
@@ -57,18 +57,18 @@ export function AboutPage() {
                 <button
                   type="button"
                   onClick={() => navigateTo('contact')}
-                  className="h-12 px-7 border border-white/50 text-white text-xs font-semibold tracking-[0.18em] uppercase hover:bg-white hover:text-[#080808] transition-colors"
+                  className="h-12 px-7 border border-theme-border-strong text-theme-text text-xs font-semibold tracking-[0.18em] uppercase hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300"
                 >
                   VISIT STORE
                 </button>
               </div>
             </div>
 
-            <div className="lg:col-span-5 flex flex-col items-center justify-center p-10 border border-white/15 bg-white/[0.03]">
+            <div className="lg:col-span-5 flex flex-col items-center justify-center p-10 border border-theme-border bg-theme-surface transition-colors duration-300">
               <div className="w-52 h-52 sm:w-64 sm:h-64 overflow-hidden">
-                <BrandLogo tone="dark" variant="full" className="w-full h-full" />
+                <BrandLogo tone="auto" variant="full" className="w-full h-full" />
               </div>
-              <p className="mt-4 font-display text-xs tracking-[0.22em] uppercase text-neutral-300 text-center">
+              <p className="mt-4 font-display text-xs tracking-[0.22em] uppercase text-theme-muted text-center">
                 {BRAND_INFO.slogan}
               </p>
             </div>
@@ -79,7 +79,7 @@ export function AboutPage() {
       {/* Editorial Storytelling Split */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div className="lg:col-span-6 aspect-[4/3] bg-[#141414] overflow-hidden">
+          <div className="lg:col-span-6 aspect-[4/3] bg-theme-studio overflow-hidden transition-colors duration-300">
             <img
               src={BRAND_INFO.editorialArrivalsImage}
               alt="TWINS FASHION editorial streetwear look"
@@ -91,29 +91,29 @@ export function AboutPage() {
           </div>
 
           <div className="lg:col-span-6 space-y-6">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-[#777777]">
+            <p className="text-[11px] uppercase tracking-[0.24em] text-theme-muted">
               Our Perspective
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-[#080808] leading-tight">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-theme-text leading-tight">
               Built For Everyday Confidence
             </h2>
-            <p className="text-sm sm:text-base text-neutral-700 leading-relaxed">
+            <p className="text-sm sm:text-base text-theme-text-secondary leading-relaxed">
               From heavyweight oversized tees to structured casual shirts, TWINS FASHION curates contemporary essentials for young and fashion-conscious individuals in Kishoreganj and beyond. Every piece balances clean black-and-white minimalism with wearable everyday comfort.
             </p>
-            <div className="pt-2 border-t border-black/10 grid grid-cols-2 gap-6 text-sm">
+            <div className="pt-2 border-t border-theme-border grid grid-cols-2 gap-6 text-sm">
               <div>
-                <span className="block text-[11px] uppercase tracking-[0.16em] text-[#777777]">
+                <span className="block text-[11px] uppercase tracking-[0.16em] text-theme-muted">
                   Location
                 </span>
-                <span className="mt-1 block font-medium text-[#080808]">
+                <span className="mt-1 block font-medium text-theme-text">
                   {BRAND_INFO.address}
                 </span>
               </div>
               <div>
-                <span className="block text-[11px] uppercase tracking-[0.16em] text-[#777777]">
+                <span className="block text-[11px] uppercase tracking-[0.16em] text-theme-muted">
                   Direct Contact
                 </span>
-                <span className="mt-1 block font-mono font-medium text-[#080808]">
+                <span className="mt-1 block font-mono font-medium text-theme-text">
                   {BRAND_INFO.phoneDisplay}
                 </span>
               </div>
@@ -123,27 +123,30 @@ export function AboutPage() {
       </section>
 
       {/* Brand Values */}
-      <section className="bg-white border-t border-black/10 py-16 sm:py-20">
+      <section className="bg-theme-surface dark:bg-theme-surface-subtle border-t border-theme-border py-16 sm:py-20 transition-colors duration-300">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-[#777777]">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-theme-muted">
               Brand Values
             </p>
-            <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold uppercase text-[#080808]">
+            <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold uppercase text-theme-text">
               What Defines Us
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             {BRAND_VALUES.map((val) => (
-              <div key={val.title} className="bg-[#F5F4F1] border border-black/8 p-7 sm:p-8">
-                <span className="font-mono text-xs font-medium text-[#777777]">
+              <div
+                key={val.title}
+                className="bg-theme-bg border border-theme-border p-7 sm:p-8 transition-colors duration-300"
+              >
+                <span className="font-mono text-xs font-medium text-theme-muted">
                   {val.number}
                 </span>
-                <h3 className="mt-3 font-display text-xl font-bold uppercase text-[#080808]">
+                <h3 className="mt-3 font-display text-xl font-bold uppercase text-theme-text">
                   {val.title}
                 </h3>
-                <p className="mt-3 text-sm text-neutral-600 leading-relaxed">
+                <p className="mt-3 text-sm text-theme-text-secondary leading-relaxed">
                   {val.description}
                 </p>
               </div>

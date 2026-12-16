@@ -204,3 +204,49 @@ test('color switching resolves distinct front/back images and persists shop filt
   });
 });
 
+test('every product color variant resolves valid front/back views, cart color images, and all price/sort filters round-trip', () => {
+  for (const product of PRODUCTS) {
+    for (const color of product.colors) {
+      const front = getProductSideImage(product, 'front', color.name);
+      assert.ok(front && front.endsWith('.webp'), `Missing front image for ${product.id} (${color.name})`);
+      assert.ok(
+        hasProductBackView(product, color.name),
+        `Missing back view for ${product.id} (${color.name})`
+      );
+      if (product.visualVariant === 'photo' || product.visualVariant === 'graphic-tee') {
+        const back = getProductSideImage(product, 'back', color.name);
+        assert.ok(back && back.endsWith('.webp'), `Missing back photo for ${product.id} (${color.name})`);
+        assert.notEqual(front, back, `Front and back photo must differ for ${product.id} (${color.name})`);
+      }
+    }
+  }
+
+  const whiteTee = PRODUCTS.find((p) => p.id === 'tf-002')!;
+  const stoneCart = addToCartState([], {
+    product: whiteTee,
+    size: 'M',
+    color: 'Warm Stone',
+    quantity: 1,
+  });
+  assert.equal(stoneCart.items[0].color, 'Warm Stone');
+  assert.ok(stoneCart.items[0].image.includes('stone_tee_front'));
+
+  const priceBuckets = ['under-1500', '1500-2500', 'over-2500'] as const;
+  for (const priceRange of priceBuckets) {
+    const filtered = filterAndSortProducts(PRODUCTS, { priceRange });
+    assert.ok(filtered.length > 0, `Expected results for ${priceRange}`);
+    for (const item of filtered) {
+      if (priceRange === 'under-1500') assert.ok(item.price < 1500);
+      if (priceRange === '1500-2500') assert.ok(item.price >= 1500 && item.price <= 2500);
+      if (priceRange === 'over-2500') assert.ok(item.price > 2500);
+    }
+    const qs = buildShopQueryString({ category: "Men's Collection", priceRange, sortBy: 'price-desc' });
+    assert.deepEqual(parseShopQueryParams(qs), {
+      category: "Men's Collection",
+      searchQuery: '',
+      priceRange,
+      sortBy: 'price-desc',
+    });
+  }
+});
+

@@ -88,3 +88,5 @@ export type AppPage =
   | 'about'
   | 'contact'
   | 'checkout';
+
+export type ThemeMode = 'light' | 'dark';

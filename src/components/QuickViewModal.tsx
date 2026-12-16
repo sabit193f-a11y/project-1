@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Minus, Plus, ShoppingBag, X } from 'lucide-react';
-import { PreviewSide } from '../types';
+import { PreviewSide, Product } from '../types';
 import { useStore } from '../context/StoreContext';
+import { useAnimatedVisibility } from '../hooks/useAnimatedVisibility';
 import { formatBDT, togglePreviewSide } from '../utils/storeLogic';
 import { ProductFlipPreview } from './ProductFlipPreview';
 import { ProductZoomModal } from './ProductZoomModal';
 
 export function QuickViewModal() {
   const { quickViewProduct, closeQuickView, addToCart, navigateTo, setIsCartOpen } = useStore();
+  const [renderedProduct, setRenderedProduct] = useState<Product | null>(quickViewProduct);
+  const { shouldRender, isClosing } = useAnimatedVisibility(Boolean(quickViewProduct), 200);
   const [previewSide, setPreviewSide] = useState<PreviewSide>('front');
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [selectedSize, setSelectedSize] = useState('');
@@ -17,6 +20,7 @@ export function QuickViewModal() {
 
   useEffect(() => {
     if (quickViewProduct) {
+      setRenderedProduct(quickViewProduct);
       setPreviewSide('front');
       setIsZoomOpen(false);
       setSelectedSize('');
@@ -35,10 +39,12 @@ export function QuickViewModal() {
     return () => window.removeEventListener('keydown', handleKey);
   }, [quickViewProduct, isZoomOpen, closeQuickView]);
 
-  if (!quickViewProduct) return null;
+  if (!shouldRender || !renderedProduct) return null;
+
+  const activeProduct = quickViewProduct || renderedProduct;
 
   const handleAdd = () => {
-    const res = addToCart(quickViewProduct, selectedSize, selectedColor, quantity);
+    const res = addToCart(activeProduct, selectedSize, selectedColor, quantity);
     if (!res.ok) {
       setError(res.error || 'Please select a size.');
       return;
@@ -52,26 +58,32 @@ export function QuickViewModal() {
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label={`Quick view ${quickViewProduct.name}`}
+      aria-label={`Quick view ${activeProduct.name}`}
     >
       <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+        className={`fixed inset-0 bg-black/70 backdrop-blur-xs ${
+          isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'
+        }`}
         onClick={closeQuickView}
       />
-      <div className="relative z-10 w-full max-w-3xl bg-[#F5F4F1] text-[#080808] border border-black/15 shadow-2xl overflow-hidden animate-modal-in max-h-[90vh] overflow-y-auto">
+      <div
+        className={`relative z-10 w-full max-w-3xl bg-theme-bg text-theme-text border border-theme-border shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto transition-colors duration-300 ${
+          isClosing ? 'animate-modal-out' : 'animate-modal-in'
+        }`}
+      >
         <button
           type="button"
           onClick={closeQuickView}
           aria-label="Close quick view"
-          className="absolute top-3 right-3 z-20 h-10 w-10 flex items-center justify-center bg-white/95 border border-black/10 text-[#080808] hover:bg-[#080808] hover:text-white transition-colors"
+          className="absolute top-3 right-3 z-20 h-10 w-10 flex items-center justify-center bg-theme-overlay border border-theme-border text-theme-text hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300"
         >
           <X className="h-5 w-5" />
         </button>
 
         <div className="grid grid-cols-1 md:grid-cols-2">
-          <div className="aspect-square bg-[#ECEAE4]">
+          <div className="aspect-square bg-theme-studio transition-colors duration-300">
             <ProductFlipPreview
-              product={quickViewProduct}
+              product={activeProduct}
               side={previewSide}
               colorName={selectedColor}
               loading="eager"
@@ -85,37 +97,37 @@ export function QuickViewModal() {
             />
           </div>
 
-          <div className="p-6 sm:p-8 flex flex-col justify-between bg-white">
+          <div className="p-6 sm:p-8 flex flex-col justify-between bg-theme-surface transition-colors duration-300">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.18em] text-[#777777]">
-                {quickViewProduct.category}
+              <p className="text-[11px] uppercase tracking-[0.18em] text-theme-muted">
+                {activeProduct.category}
               </p>
-              <h2 className="mt-1.5 font-display text-2xl font-bold text-[#080808] leading-tight">
-                {quickViewProduct.name}
+              <h2 className="mt-1.5 font-display text-2xl font-bold text-theme-text leading-tight">
+                {activeProduct.name}
               </h2>
 
               <div className="mt-3 flex items-baseline gap-3 font-mono tabular-nums">
-                <span className="text-xl font-semibold text-[#080808]">
-                  {formatBDT(quickViewProduct.price)}
+                <span className="text-xl font-semibold text-theme-text">
+                  {formatBDT(activeProduct.price)}
                 </span>
-                {quickViewProduct.originalPrice && (
-                  <span className="text-sm text-[#777777] line-through">
-                    {formatBDT(quickViewProduct.originalPrice)}
+                {activeProduct.originalPrice && (
+                  <span className="text-sm text-theme-muted line-through">
+                    {formatBDT(activeProduct.originalPrice)}
                   </span>
                 )}
               </div>
 
-              <p className="mt-4 text-sm text-neutral-600 leading-relaxed">
-                {quickViewProduct.description}
+              <p className="mt-4 text-sm text-theme-text-secondary leading-relaxed">
+                {activeProduct.description}
               </p>
 
               {/* Color Selector */}
               <div className="mt-5">
-                <span className="block text-xs uppercase tracking-[0.14em] text-[#777777] mb-2">
-                  Color: <strong className="text-[#080808]">{selectedColor}</strong>
+                <span className="block text-xs uppercase tracking-[0.14em] text-theme-muted mb-2">
+                  Color: <strong className="text-theme-text">{selectedColor}</strong>
                 </span>
                 <div className="flex flex-wrap gap-2">
-                  {quickViewProduct.colors.map((color) => {
+                  {activeProduct.colors.map((color) => {
                     const active = selectedColor === color.name;
                     return (
                       <button
@@ -123,14 +135,14 @@ export function QuickViewModal() {
                         type="button"
                         onClick={() => setSelectedColor(color.name)}
                         aria-pressed={active}
-                        className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs border transition-colors ${
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs border transition-colors duration-300 ${
                           active
-                            ? 'border-[#080808] bg-[#080808] text-white'
-                            : 'border-black/15 bg-white text-[#080808] hover:border-[#080808]'
+                            ? 'border-theme-accent bg-theme-accent text-theme-accent-fg'
+                            : 'border-theme-border-strong bg-theme-input text-theme-text hover:border-theme-text'
                         }`}
                       >
                         <span
-                          className="h-3 w-3 rounded-full border border-black/20"
+                          className="h-3 w-3 rounded-full border border-theme-border-strong"
                           style={{ backgroundColor: color.hex }}
                         />
                         {color.name}
@@ -141,16 +153,16 @@ export function QuickViewModal() {
               </div>
 
               {/* Size Selector */}
-              {quickViewProduct.requiresSize && (
+              {activeProduct.requiresSize && (
                 <div className="mt-5">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs uppercase tracking-[0.14em] text-[#777777]">
-                      Select Size <span className="text-red-700">*</span>
+                    <span className="text-xs uppercase tracking-[0.14em] text-theme-muted">
+                      Select Size <span className="text-theme-danger">*</span>
                     </span>
-                    <span className="text-[11px] text-[#777777]">{quickViewProduct.fit}</span>
+                    <span className="text-[11px] text-theme-muted">{activeProduct.fit}</span>
                   </div>
                   <div className="grid grid-cols-4 gap-2">
-                    {quickViewProduct.sizes.map((size) => {
+                    {activeProduct.sizes.map((size) => {
                       const active = selectedSize === size;
                       return (
                         <button
@@ -161,10 +173,10 @@ export function QuickViewModal() {
                             setError(null);
                           }}
                           aria-pressed={active}
-                          className={`h-10 font-mono text-xs font-medium border transition-colors ${
+                          className={`h-10 font-mono text-xs font-medium border transition-colors duration-300 ${
                             active
-                              ? 'bg-[#080808] text-white border-[#080808]'
-                              : 'bg-white text-[#080808] border-black/15 hover:border-[#080808]'
+                              ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
+                              : 'bg-theme-input text-theme-text border-theme-border-strong hover:border-theme-text'
                           }`}
                         >
                           {size}
@@ -176,22 +188,22 @@ export function QuickViewModal() {
               )}
 
               {error && (
-                <p className="mt-3 text-xs font-medium text-red-700" role="alert">
+                <p className="mt-3 text-xs font-medium text-theme-danger animate-section-fade" role="alert">
                   {error}
                 </p>
               )}
 
               {/* Quantity */}
               <div className="mt-5 flex items-center gap-4">
-                <span className="text-xs uppercase tracking-[0.14em] text-[#777777]">
+                <span className="text-xs uppercase tracking-[0.14em] text-theme-muted">
                   Quantity
                 </span>
-                <div className="inline-flex items-center border border-black/15">
+                <div className="inline-flex items-center border border-theme-border-strong">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     aria-label="Decrease quantity"
-                    className="h-9 w-9 flex items-center justify-center hover:bg-neutral-100"
+                    className="h-9 w-9 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
@@ -202,7 +214,7 @@ export function QuickViewModal() {
                     type="button"
                     onClick={() => setQuantity((q) => q + 1)}
                     aria-label="Increase quantity"
-                    className="h-9 w-9 flex items-center justify-center hover:bg-neutral-100"
+                    className="h-9 w-9 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -210,21 +222,21 @@ export function QuickViewModal() {
               </div>
             </div>
 
-            <div className="mt-6 pt-5 border-t border-black/10 space-y-2.5">
+            <div className="mt-6 pt-5 border-t border-theme-border space-y-2.5">
               <button
                 type="button"
                 onClick={handleAdd}
-                className="w-full h-11 bg-[#080808] text-white text-xs font-semibold tracking-[0.18em] uppercase flex items-center justify-center gap-2 hover:bg-neutral-800 transition-colors"
+                className="w-full h-11 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.18em] uppercase flex items-center justify-center gap-2 hover:bg-theme-accent-hover transition-colors duration-300"
               >
                 <ShoppingBag className="h-4 w-4" />
-                ADD TO BAG — {formatBDT(quickViewProduct.price * quantity)}
+                ADD TO BAG — {formatBDT(activeProduct.price * quantity)}
               </button>
               <button
                 type="button"
                 onClick={() =>
-                  navigateTo('product', { productSlug: quickViewProduct.slug })
+                  navigateTo('product', { productSlug: activeProduct.slug })
                 }
-                className="w-full h-10 border border-black/20 text-[#080808] text-xs font-medium tracking-[0.16em] uppercase flex items-center justify-center gap-2 hover:bg-[#F5F4F1] transition-colors"
+                className="w-full h-10 border border-theme-border-strong text-theme-text text-xs font-medium tracking-[0.16em] uppercase flex items-center justify-center gap-2 hover:bg-theme-surface-hover transition-colors duration-300"
               >
                 VIEW FULL DETAILS
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -236,7 +248,7 @@ export function QuickViewModal() {
 
       <ProductZoomModal
         isOpen={isZoomOpen}
-        product={quickViewProduct}
+        product={activeProduct}
         side={previewSide}
         colorName={selectedColor}
         onChangeSide={(nextSide) => setPreviewSide(nextSide)}

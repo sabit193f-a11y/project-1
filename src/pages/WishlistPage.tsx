@@ -9,18 +9,18 @@ export function WishlistPage() {
   const savedProducts = PRODUCTS.filter((p) => wishlist.includes(p.id));
 
   return (
-    <div className="bg-[#F5F4F1] text-[#080808] min-h-[75vh]">
+    <div className="bg-theme-bg text-theme-text min-h-[75vh] transition-colors duration-300">
       {/* Banner */}
-      <section className="bg-[#080808] text-white border-b border-white/10">
+      <section className="bg-theme-banner text-theme-text border-b border-theme-border transition-colors duration-300">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-14 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.24em] text-neutral-400">
+            <p className="text-[11px] uppercase tracking-[0.24em] text-theme-muted">
               TWINS FASHION / SAVED PIECES
             </p>
-            <h1 className="mt-2 font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold uppercase tracking-tight">
+            <h1 className="mt-2 font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold uppercase tracking-tight text-theme-text">
               Your Wishlist
             </h1>
-            <p className="mt-2 text-sm text-neutral-400 max-w-xl">
+            <p className="mt-2 text-sm text-theme-muted max-w-xl">
               Review your saved streetwear favorites, pick your size, and move pieces straight to your bag.
             </p>
           </div>
@@ -29,7 +29,7 @@ export function WishlistPage() {
             <button
               type="button"
               onClick={clearWishlist}
-              className="h-10 px-4 border border-white/25 text-xs font-semibold tracking-[0.16em] uppercase inline-flex items-center gap-2 text-neutral-200 hover:bg-white hover:text-[#080808] transition-colors self-start sm:self-auto"
+              className="h-10 px-4 border border-theme-border-strong text-xs font-semibold tracking-[0.16em] uppercase inline-flex items-center gap-2 text-theme-text hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300 self-start sm:self-auto"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Clear Wishlist
@@ -40,20 +40,20 @@ export function WishlistPage() {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         {savedProducts.length === 0 ? (
-          <div className="bg-white border border-black/10 p-12 text-center max-w-lg mx-auto my-6">
-            <div className="mx-auto h-14 w-14 bg-[#F5F4F1] flex items-center justify-center mb-4">
-              <Heart className="h-6 w-6 text-[#777777]" strokeWidth={1.5} />
+          <div className="bg-theme-surface border border-theme-border p-12 text-center max-w-lg mx-auto my-6 animate-section-fade transition-colors duration-300">
+            <div className="mx-auto h-14 w-14 bg-theme-surface-alt flex items-center justify-center mb-4 transition-colors duration-300">
+              <Heart className="h-6 w-6 text-theme-muted" strokeWidth={1.5} />
             </div>
-            <h2 className="font-display text-xl font-bold uppercase text-[#080808]">
+            <h2 className="font-display text-xl font-bold uppercase text-theme-text">
               No Saved Items Yet
             </h2>
-            <p className="mt-2 text-sm text-[#777777]">
+            <p className="mt-2 text-sm text-theme-muted">
               Tap the heart icon on any TWINS FASHION piece to keep track of your favorite styles here.
             </p>
             <button
               type="button"
               onClick={() => navigateTo('shop', { category: 'All' })}
-              className="mt-6 h-11 px-8 bg-[#080808] text-white text-xs font-semibold tracking-[0.18em] uppercase inline-flex items-center gap-2 hover:bg-neutral-800 transition-colors"
+              className="mt-6 h-11 px-8 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.18em] uppercase inline-flex items-center gap-2 hover:bg-theme-accent-hover transition-colors duration-300"
             >
               EXPLORE SHOP
               <ArrowRight className="h-4 w-4" />
@@ -62,8 +62,8 @@ export function WishlistPage() {
         ) : (
           <>
             <div className="mb-6 flex items-center justify-between">
-              <p className="text-sm text-[#777777]">
-                <span className="font-mono font-semibold text-[#080808] tabular-nums">
+              <p className="text-sm text-theme-muted">
+                <span className="font-mono font-semibold text-theme-text tabular-nums">
                   {savedProducts.length}
                 </span>{' '}
                 {savedProducts.length === 1 ? 'saved piece' : 'saved pieces'}
@@ -71,7 +71,7 @@ export function WishlistPage() {
               <button
                 type="button"
                 onClick={() => navigateTo('shop', { category: 'All' })}
-                className="text-xs font-semibold tracking-[0.16em] uppercase text-[#080808] hover:underline inline-flex items-center gap-1.5"
+                className="text-xs font-semibold tracking-[0.16em] uppercase text-theme-text hover:underline inline-flex items-center gap-1.5"
               >
                 Continue Shopping
                 <ArrowRight className="h-3.5 w-3.5" />

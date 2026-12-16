@@ -2,11 +2,13 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { PRODUCTS } from '../data/products';
 import { useStore } from '../context/StoreContext';
+import { useAnimatedVisibility } from '../hooks/useAnimatedVisibility';
 import { filterAndSortProducts, formatBDT } from '../utils/storeLogic';
 import { ProductVisual } from './ProductVisual';
 
 export function SearchModal() {
   const { isSearchOpen, setIsSearchOpen, navigateTo } = useStore();
+  const { shouldRender, isClosing } = useAnimatedVisibility(isSearchOpen, 200);
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -32,7 +34,7 @@ export function SearchModal() {
     return filterAndSortProducts(PRODUCTS, { searchQuery: query }).slice(0, 6);
   }, [query]);
 
-  if (!isSearchOpen) return null;
+  if (!shouldRender) return null;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -47,13 +49,19 @@ export function SearchModal() {
       aria-label="Search TWINS FASHION catalog"
     >
       <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+        className={`fixed inset-0 bg-black/70 backdrop-blur-xs ${
+          isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'
+        }`}
         onClick={() => setIsSearchOpen(false)}
       />
 
-      <div className="relative z-10 w-full max-w-2xl bg-white text-[#080808] border border-black/15 shadow-2xl animate-modal-in">
-        <form onSubmit={handleSubmit} className="flex items-center border-b border-black/10 px-4">
-          <Search className="h-5 w-5 text-[#777777] shrink-0" />
+      <div
+        className={`relative z-10 w-full max-w-2xl bg-theme-surface text-theme-text border border-theme-border shadow-2xl transition-colors duration-300 ${
+          isClosing ? 'animate-modal-out' : 'animate-modal-in'
+        }`}
+      >
+        <form onSubmit={handleSubmit} className="flex items-center border-b border-theme-border px-4">
+          <Search className="h-5 w-5 text-theme-muted shrink-0" />
           <label htmlFor="global-search-input" className="sr-only">
             Search products
           </label>
@@ -64,13 +72,13 @@ export function SearchModal() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search t-shirts, shirts, hoodies, outfits..."
-            className="w-full h-14 px-3 text-sm bg-transparent text-[#080808] placeholder:text-[#777777] focus:outline-none"
+            className="w-full h-14 px-3 text-sm bg-transparent text-theme-text placeholder:text-theme-muted focus:outline-none"
           />
           <button
             type="button"
             onClick={() => setIsSearchOpen(false)}
             aria-label="Close search"
-            className="h-10 w-10 flex items-center justify-center text-[#777777] hover:text-[#080808]"
+            className="h-10 w-10 flex items-center justify-center text-theme-muted hover:text-theme-text transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
@@ -78,7 +86,7 @@ export function SearchModal() {
 
         <div className="p-4 sm:p-5 max-h-[65vh] overflow-y-auto">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] uppercase tracking-[0.16em] text-[#777777]">
+            <span className="text-[11px] uppercase tracking-[0.16em] text-theme-muted">
               {query.trim() ? `Matches (${results.length})` : 'Popular Styles'}
             </span>
             <button
@@ -86,7 +94,7 @@ export function SearchModal() {
               onClick={() =>
                 navigateTo('shop', { category: 'All', searchQuery: query.trim() })
               }
-              className="text-xs font-medium uppercase tracking-[0.12em] text-[#080808] hover:underline inline-flex items-center gap-1"
+              className="text-xs font-medium uppercase tracking-[0.12em] text-theme-text hover:underline inline-flex items-center gap-1"
             >
               View in Shop
               <ArrowRight className="h-3.5 w-3.5" />
@@ -95,27 +103,27 @@ export function SearchModal() {
 
           {results.length === 0 ? (
             <div className="py-10 text-center">
-              <p className="text-sm text-[#777777]">
+              <p className="text-sm text-theme-muted">
                 No pieces found matching "{query}".
               </p>
               <button
                 type="button"
                 onClick={() => navigateTo('shop', { category: 'All', searchQuery: '' })}
-                className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] underline"
+                className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] underline text-theme-text"
               >
                 Browse All Products
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-black/8">
+            <div className="divide-y divide-theme-border">
               {results.map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => navigateTo('product', { productSlug: item.slug })}
-                  className="w-full flex items-center gap-4 py-3 text-left hover:bg-[#F5F4F1] px-2 transition-colors"
+                  className="w-full flex items-center gap-4 py-3 text-left hover:bg-theme-surface-hover px-2 transition-colors"
                 >
-                  <div className="h-14 w-14 shrink-0 bg-[#ECEAE4] overflow-hidden">
+                  <div className="h-14 w-14 shrink-0 bg-theme-studio overflow-hidden">
                     <ProductVisual
                       src={item.image}
                       alt={item.name}
@@ -124,14 +132,14 @@ export function SearchModal() {
                     />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[11px] uppercase tracking-[0.14em] text-[#777777]">
+                    <p className="text-[11px] uppercase tracking-[0.14em] text-theme-muted">
                       {item.category}
                     </p>
-                    <p className="font-display text-sm font-semibold text-[#080808] truncate">
+                    <p className="font-display text-sm font-semibold text-theme-text truncate">
                       {item.name}
                     </p>
                   </div>
-                  <span className="font-mono text-sm font-medium text-[#080808] tabular-nums shrink-0">
+                  <span className="font-mono text-sm font-medium text-theme-text tabular-nums shrink-0">
                     {formatBDT(item.price)}
                   </span>
                 </button>

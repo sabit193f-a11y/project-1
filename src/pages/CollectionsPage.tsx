@@ -8,17 +8,17 @@ export function CollectionsPage() {
   const newArrivals = PRODUCTS.filter((p) => p.isNewArrival).slice(0, 4);
 
   return (
-    <div className="bg-[#F5F4F1] text-[#080808]">
+    <div className="bg-theme-bg text-theme-text transition-colors duration-300">
       {/* Header */}
-      <section className="bg-[#080808] text-white border-b border-white/10">
+      <section className="bg-theme-banner text-theme-text border-b border-theme-border transition-colors duration-300">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
-          <p className="text-[11px] uppercase tracking-[0.24em] text-neutral-400">
+          <p className="text-[11px] uppercase tracking-[0.24em] text-theme-muted">
             TWINS FASHION / CAPSULES
           </p>
           <h1 className="mt-2 font-display text-4xl sm:text-5xl font-extrabold tracking-tight uppercase">
             Collections
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-neutral-400 max-w-xl leading-relaxed">
+          <p className="mt-3 text-sm sm:text-base text-theme-muted max-w-xl leading-relaxed">
             Explore curated streetwear capsules built around clean proportions, monochrome textures, and everyday versatility.
           </p>
         </div>
@@ -35,10 +35,10 @@ export function CollectionsPage() {
           return (
             <div
               key={item.id}
-              className="grid grid-cols-1 lg:grid-cols-12 bg-white border border-black/8 overflow-hidden"
+              className="grid grid-cols-1 lg:grid-cols-12 bg-theme-surface border border-theme-border overflow-hidden transition-colors duration-300"
             >
               <div
-                className={`lg:col-span-7 aspect-[16/10] lg:aspect-auto lg:min-h-[380px] overflow-hidden bg-[#141414] ${
+                className={`lg:col-span-7 aspect-[16/10] lg:aspect-auto lg:min-h-[380px] overflow-hidden bg-theme-studio ${
                   isReversed ? 'lg:order-2' : ''
                 }`}
               >
@@ -57,20 +57,20 @@ export function CollectionsPage() {
                   isReversed ? 'lg:order-1' : ''
                 }`}
               >
-                <span className="font-mono text-xs tracking-[0.18em] uppercase text-[#777777]">
+                <span className="font-mono text-xs tracking-[0.18em] uppercase text-theme-muted">
                   0{idx + 1} · {matchingCount} Styles
                 </span>
-                <h2 className="mt-3 font-display text-2xl sm:text-3xl font-extrabold tracking-tight uppercase text-[#080808]">
+                <h2 className="mt-3 font-display text-2xl sm:text-3xl font-extrabold tracking-tight uppercase text-theme-text">
                   {item.title}
                 </h2>
-                <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed">
+                <p className="mt-3 text-sm sm:text-base text-theme-text-secondary leading-relaxed">
                   {item.subtitle}
                 </p>
                 <div className="mt-7">
                   <button
                     type="button"
                     onClick={() => navigateTo('shop', { category: item.category })}
-                    className="h-11 px-7 bg-[#080808] text-white text-xs font-semibold tracking-[0.18em] uppercase inline-flex items-center gap-2.5 hover:bg-neutral-800 transition-colors"
+                    className="h-11 px-7 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.18em] uppercase inline-flex items-center gap-2.5 hover:bg-theme-accent-hover transition-colors duration-300"
                   >
                     SHOP {item.title}
                     <ArrowRight className="h-4 w-4" />
@@ -83,21 +83,21 @@ export function CollectionsPage() {
       </section>
 
       {/* Latest Drops Grid */}
-      <section className="border-t border-black/10 bg-[#ECEAE4]/60 py-14 sm:py-16">
+      <section className="border-t border-theme-border bg-theme-surface-subtle py-14 sm:py-16 transition-colors duration-300">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-end justify-between gap-4 mb-8">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.22em] text-[#777777]">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-theme-muted">
                 Seasonal Highlights
               </p>
-              <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold uppercase text-[#080808]">
+              <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold uppercase text-theme-text">
                 Latest Arrivals
               </h2>
             </div>
             <button
               type="button"
               onClick={() => navigateTo('shop', { category: 'New Arrivals' })}
-              className="text-xs font-semibold tracking-[0.16em] uppercase hover:underline inline-flex items-center gap-1.5"
+              className="text-xs font-semibold tracking-[0.16em] uppercase hover:underline inline-flex items-center gap-1.5 text-theme-text"
             >
               View All
               <ArrowRight className="h-3.5 w-3.5" />

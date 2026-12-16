@@ -1,7 +1,8 @@
 import { BRAND_INFO } from '../data/brand';
+import { useStore } from '../context/StoreContext';
 
 interface BrandLogoProps {
-  tone?: 'dark' | 'light';
+  tone?: 'auto' | 'dark' | 'light';
   variant?: 'compact' | 'full';
   className?: string;
 }
@@ -11,11 +12,13 @@ interface BrandLogoProps {
  * cleanly on both dark and light surfaces without main-thread canvas processing.
  */
 export function BrandLogo({
-  tone = 'dark',
+  tone = 'auto',
   variant = 'compact',
   className = '',
 }: BrandLogoProps) {
-  const logoSrc = tone === 'dark' ? BRAND_INFO.logoSrc : BRAND_INFO.logoLightSrc;
+  const { theme } = useStore();
+  const resolvedTone = tone === 'auto' ? (theme === 'dark' ? 'dark' : 'light') : tone;
+  const logoSrc = resolvedTone === 'dark' ? BRAND_INFO.logoSrc : BRAND_INFO.logoLightSrc;
 
   if (variant === 'full') {
     return (
@@ -27,15 +30,15 @@ export function BrandLogo({
           height={512}
           decoding="async"
           referrerPolicy="no-referrer"
-          className="object-contain select-none"
+          className="object-contain select-none transition-opacity duration-300"
         />
       </div>
     );
   }
 
   return (
-    <span className={`inline-flex items-center gap-2 lg:gap-2.5 shrink-0 ${className}`}>
-      <span className="relative h-9 w-9 md:h-9 md:w-9 lg:h-10 lg:w-10 shrink-0 overflow-hidden flex items-center justify-center">
+    <span className={`inline-flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0 ${className}`}>
+      <span className="relative h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 shrink-0 overflow-hidden flex items-center justify-center">
         <img
           src={logoSrc}
           alt="TWINS FASHION emblem"
@@ -43,12 +46,16 @@ export function BrandLogo({
           height={512}
           decoding="async"
           referrerPolicy="no-referrer"
-          className="h-full w-full object-contain scale-[1.28] select-none"
+          className="h-full w-full object-contain scale-[1.28] select-none transition-opacity duration-300"
         />
       </span>
       <span
-        className={`font-display text-xs sm:text-sm lg:text-base font-bold tracking-[0.14em] lg:tracking-[0.22em] whitespace-nowrap ${
-          tone === 'dark' ? 'text-white' : 'text-[#080808]'
+        className={`font-display text-xs sm:text-sm lg:text-base font-bold tracking-[0.1em] sm:tracking-[0.14em] lg:tracking-[0.22em] whitespace-nowrap transition-colors duration-300 ${
+          tone === 'auto'
+            ? 'text-theme-text'
+            : resolvedTone === 'dark'
+              ? 'text-white'
+              : 'text-[#080808]'
         }`}
       >
         TWINS FASHION

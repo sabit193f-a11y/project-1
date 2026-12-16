@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { StoreProvider, useStore } from './context/StoreContext';
+import { useAnimatedVisibility } from './hooks/useAnimatedVisibility';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
@@ -14,7 +16,29 @@ import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 
 function StorefrontShell() {
-  const { page, toastMessage } = useStore();
+  const { page, routeKey, transitionPhase, transitionDirection, toastMessage } = useStore();
+  const [renderedToast, setRenderedToast] = useState<string | null>(toastMessage);
+  const { shouldRender: showToastEl, isClosing: isToastClosing } = useAnimatedVisibility(
+    Boolean(toastMessage),
+    200
+  );
+
+  useEffect(() => {
+    if (toastMessage) {
+      setRenderedToast(toastMessage);
+    }
+  }, [toastMessage]);
+
+  const pageTransitionClass =
+    transitionPhase === 'exiting'
+      ? transitionDirection === 'back'
+        ? 'animate-page-exit-back pointer-events-none'
+        : 'animate-page-exit-forward pointer-events-none'
+      : transitionPhase === 'entering'
+      ? transitionDirection === 'back'
+        ? 'animate-page-enter-back'
+        : 'animate-page-enter-forward'
+      : '';
 
   const renderPage = () => {
     switch (page) {
@@ -39,10 +63,14 @@ function StorefrontShell() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F4F1] text-[#080808]">
+    <div className="min-h-screen flex flex-col bg-theme-bg text-theme-text transition-colors duration-300">
       <Navbar />
 
-      <main className="flex-1">{renderPage()}</main>
+      <main className="flex-1 overflow-x-clip">
+        <div key={routeKey} className={pageTransitionClass}>
+          {renderPage()}
+        </div>
+      </main>
 
       <Footer />
 
@@ -52,13 +80,15 @@ function StorefrontShell() {
       <SearchModal />
 
       {/* Subtle Toast Confirmation */}
-      {toastMessage && (
+      {showToastEl && renderedToast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-[#080808] text-white px-5 py-3 text-xs font-medium tracking-[0.12em] uppercase border border-white/15 shadow-xl animate-fade-up"
+          className={`fixed bottom-5 right-5 z-50 bg-theme-accent text-theme-accent-fg px-5 py-3 text-xs font-medium tracking-[0.12em] uppercase border border-theme-border shadow-xl transition-colors duration-300 ${
+            isToastClosing ? 'animate-modal-out' : 'animate-modal-in'
+          }`}
         >
-          {toastMessage}
+          {renderedToast}
         </div>
       )}
     </div>

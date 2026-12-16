@@ -34,7 +34,7 @@ export function ProductFlipPreview({
 
   return (
     <div
-      className={`group/flip relative w-full aspect-square bg-[#ECEAE4] overflow-hidden select-none ${className}`}
+      className={`group/flip relative w-full aspect-square bg-theme-studio overflow-hidden select-none transition-colors duration-300 ${className}`}
     >
       <button
         type="button"
@@ -42,13 +42,13 @@ export function ProductFlipPreview({
         aria-pressed={isFlipped}
         aria-label={`${product.name} ${side} view. ${hintLabel}`}
         data-preview-side={side}
-        className="block w-full h-full text-left cursor-pointer flip-perspective focus-visible:outline-2 focus-visible:outline-[#080808]"
+        className="block w-full h-full text-left cursor-pointer flip-perspective focus-visible:outline-2 focus-visible:outline-theme-text"
       >
         {/* 3D Horizontal Flip Stage (500ms smooth transition) */}
         <div className={`flip-card-inner ${isFlipped ? 'is-flipped' : ''}`}>
           {/* Front Face */}
           <div
-            className="flip-card-face bg-[#ECEAE4]"
+            className="flip-card-face bg-theme-studio"
             aria-hidden={isFlipped}
           >
             <ProductVisual
@@ -65,7 +65,7 @@ export function ProductFlipPreview({
 
           {/* Back Face */}
           <div
-            className="flip-card-face flip-card-face-back bg-[#ECEAE4]"
+            className="flip-card-face flip-card-face-back bg-theme-studio"
             aria-hidden={!isFlipped}
           >
             {backAvailable ? (
@@ -80,12 +80,12 @@ export function ProductFlipPreview({
                 disableHoverZoom
               />
             ) : (
-              <div className="w-full h-full bg-[#ECEAE4] flex flex-col items-center justify-center p-6 text-center">
-                <Shirt className="h-11 w-11 text-[#777777] mb-3" strokeWidth={1.3} />
-                <span className="font-display text-sm font-semibold uppercase tracking-[0.12em] text-[#080808]">
+              <div className="w-full h-full bg-theme-studio flex flex-col items-center justify-center p-6 text-center">
+                <Shirt className="h-11 w-11 text-theme-muted mb-3" strokeWidth={1.3} />
+                <span className="font-display text-sm font-semibold uppercase tracking-[0.12em] text-theme-text">
                   Back View Unavailable
                 </span>
-                <span className="mt-1.5 max-w-[220px] text-xs text-[#777777] leading-relaxed">
+                <span className="mt-1.5 max-w-[220px] text-xs text-theme-muted leading-relaxed">
                   No back-view image is available for {product.name}.
                 </span>
               </div>
@@ -97,7 +97,7 @@ export function ProductFlipPreview({
       {/* Side Indicator Tag (Top-Left) */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-3 left-3 z-10 bg-white/90 text-[#080808] border border-black/10 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.16em] uppercase"
+        className="pointer-events-none absolute top-3 left-3 z-10 bg-theme-overlay text-theme-text border border-theme-border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.16em] uppercase transition-colors duration-300"
       >
         {side === 'front' ? 'FRONT VIEW' : 'BACK VIEW'}
       </span>
@@ -108,7 +108,7 @@ export function ProductFlipPreview({
           type="button"
           onClick={() => onOpenZoom(side)}
           aria-label={`Zoom ${product.name} ${side} view`}
-          className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 bg-white/95 text-[#080808] border border-black/15 px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase hover:bg-[#080808] hover:text-white transition-colors shadow-xs"
+          className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 bg-theme-overlay text-theme-text border border-theme-border px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300 shadow-xs"
         >
           <ZoomIn className="h-3.5 w-3.5" strokeWidth={2} />
           ZOOM
@@ -118,7 +118,7 @@ export function ProductFlipPreview({
       {/* Interactive Flip Hint (Bottom-Right) */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 bg-[#080808]/85 text-white border border-white/15 px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase transition-colors group-hover/flip:bg-[#080808]"
+        className="pointer-events-none absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 bg-theme-overlay text-theme-text border border-theme-border px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase transition-colors duration-300 group-hover/flip:bg-theme-accent group-hover/flip:text-theme-accent-fg"
       >
         <RotateCw
           className={`h-3 w-3 transition-transform duration-500 ${

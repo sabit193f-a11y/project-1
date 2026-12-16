@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Minus, Plus, RotateCcw, X } from 'lucide-react';
 import { PreviewSide, Product } from '../types';
+import { useAnimatedVisibility } from '../hooks/useAnimatedVisibility';
 import { getProductSideImage, hasProductBackView } from '../utils/storeLogic';
 import { ProductVisual } from './ProductVisual';
 
@@ -28,11 +29,14 @@ export function ProductZoomModal({
   onChangeSide,
   onClose,
 }: ProductZoomModalProps) {
+  const { shouldRender, isClosing } = useAnimatedVisibility(isOpen, 200);
   const [scale, setScale] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
+  const scaleRef = useRef(scale);
+  scaleRef.current = scale;
   const pointerStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const movedRef = useRef(false);
   const pinchRef = useRef<{ startDist: number; startScale: number } | null>(null);
@@ -48,6 +52,21 @@ export function ProductZoomModal({
       resetTransform();
     }
   }, [isOpen, customPhotoSrc, resetTransform]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setPan({ x: 0, y: 0 });
+    }
+  }, [isOpen, side]);
+
+  useEffect(() => {
+    if (!shouldRender) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [shouldRender]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -85,7 +104,54 @@ export function ProductZoomModal({
     [clampPan]
   );
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!shouldRender || !stage) return;
+
+    const getDist = (touches: TouchList) => {
+      const dx = touches[0].clientX - touches[1].clientX;
+      const dy = touches[0].clientY - touches[1].clientY;
+      return Math.hypot(dx, dy);
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      applyZoom(scaleRef.current + (e.deltaY < 0 ? 0.35 : -0.35));
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 2 && pinchRef.current) {
+        e.preventDefault();
+        movedRef.current = true;
+        const dist = getDist(e.touches);
+        const ratio = dist / (pinchRef.current.startDist || 1);
+        applyZoom(pinchRef.current.startScale * ratio);
+      } else if (e.touches.length === 1 && pointerStartRef.current && scaleRef.current > 1) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - pointerStartRef.current.x;
+        const dy = e.touches[0].clientY - pointerStartRef.current.y;
+        if (Math.hypot(dx, dy) > 5) {
+          movedRef.current = true;
+        }
+        setPan(
+          clampPan(
+            pointerStartRef.current.panX + dx,
+            pointerStartRef.current.panY + dy,
+            scaleRef.current
+          )
+        );
+      }
+    };
+
+    stage.addEventListener('wheel', onWheel, { passive: false });
+    stage.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => {
+      stage.removeEventListener('wheel', onWheel);
+      stage.removeEventListener('touchmove', onTouchMove);
+    };
+  }, [shouldRender, applyZoom, clampPan]);
+
+  if (!shouldRender) return null;
 
   const isEditorialCustom = Boolean(customPhotoSrc);
   const backAvailable = !isEditorialCustom && hasProductBackView(product, colorName);
@@ -167,29 +233,6 @@ export function ProductZoomModal({
     }
   };
 
-  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (e.touches.length === 2 && pinchRef.current) {
-      e.preventDefault();
-      movedRef.current = true;
-      const dist = getTouchDistance(e.touches);
-      const ratio = dist / (pinchRef.current.startDist || 1);
-      applyZoom(pinchRef.current.startScale * ratio);
-    } else if (e.touches.length === 1 && pointerStartRef.current && scale > 1) {
-      const dx = e.touches[0].clientX - pointerStartRef.current.x;
-      const dy = e.touches[0].clientY - pointerStartRef.current.y;
-      if (Math.hypot(dx, dy) > 5) {
-        movedRef.current = true;
-      }
-      setPan(
-        clampPan(
-          pointerStartRef.current.panX + dx,
-          pointerStartRef.current.panY + dy,
-          scale
-        )
-      );
-    }
-  };
-
   const handleTouchEnd = () => {
     pinchRef.current = null;
     pointerStartRef.current = null;
@@ -197,18 +240,20 @@ export function ProductZoomModal({
 
   return (
     <div
-      className="fixed inset-0 z-[60] bg-[#080808]/95 text-white flex flex-col select-none animate-fade-up"
+      className={`fixed inset-0 z-[60] bg-theme-bg/96 backdrop-blur-sm text-theme-text flex flex-col select-none transition-colors duration-300 ${
+        isClosing ? 'animate-zoom-out' : 'animate-zoom-in'
+      }`}
       role="dialog"
       aria-modal="true"
       aria-label={`Zoom preview for ${product.name}`}
     >
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-white/10 bg-[#080808]">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-theme-border bg-theme-surface transition-colors duration-300">
         <div className="min-w-0">
-          <p className="font-display text-sm sm:text-base font-bold tracking-wide truncate">
+          <p className="font-display text-sm sm:text-base font-bold tracking-wide truncate text-theme-text">
             {product.name}
           </p>
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-400">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-theme-muted">
             {colorName ? `${colorName} · ` : ''}
             {isEditorialCustom ? 'Editorial Detail' : side === 'front' ? 'Front View' : 'Back View'}
           </p>
@@ -217,15 +262,15 @@ export function ProductZoomModal({
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Front / Back Switcher */}
           {backAvailable && (
-            <div className="inline-flex border border-white/20">
+            <div className="inline-flex border border-theme-border-strong">
               <button
                 type="button"
                 onClick={() => onChangeSide('front')}
                 aria-pressed={side === 'front'}
-                className={`h-9 px-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors ${
+                className={`h-9 px-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-300 ${
                   side === 'front'
-                    ? 'bg-white text-[#080808] font-semibold'
-                    : 'text-neutral-300 hover:text-white'
+                    ? 'bg-theme-accent text-theme-accent-fg font-semibold'
+                    : 'text-theme-muted hover:text-theme-text'
                 }`}
               >
                 Front
@@ -234,10 +279,10 @@ export function ProductZoomModal({
                 type="button"
                 onClick={() => onChangeSide('back')}
                 aria-pressed={side === 'back'}
-                className={`h-9 px-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors ${
+                className={`h-9 px-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-300 ${
                   side === 'back'
-                    ? 'bg-white text-[#080808] font-semibold'
-                    : 'text-neutral-300 hover:text-white'
+                    ? 'bg-theme-accent text-theme-accent-fg font-semibold'
+                    : 'text-theme-muted hover:text-theme-text'
                 }`}
               >
                 Back
@@ -246,19 +291,19 @@ export function ProductZoomModal({
           )}
 
           {/* Zoom Level Controls */}
-          <div className="inline-flex items-center border border-white/20">
+          <div className="inline-flex items-center border border-theme-border-strong">
             <button
               type="button"
               onClick={() => applyZoom(scale - 0.6)}
               disabled={scale <= MIN_ZOOM}
               aria-label="Zoom out"
-              className="h-9 w-9 flex items-center justify-center text-white hover:bg-white/10 disabled:opacity-35 transition-colors"
+              className="h-9 w-9 flex items-center justify-center text-theme-text hover:bg-theme-surface-hover disabled:opacity-35 transition-colors"
             >
               <Minus className="h-4 w-4" />
             </button>
             <span
               data-testid="zoom-level-readout"
-              className="w-12 text-center font-mono text-xs tabular-nums text-neutral-200"
+              className="w-12 text-center font-mono text-xs tabular-nums text-theme-text-secondary"
             >
               {Math.round(scale * 100)}%
             </span>
@@ -267,7 +312,7 @@ export function ProductZoomModal({
               onClick={() => applyZoom(scale + 0.6)}
               disabled={scale >= MAX_ZOOM}
               aria-label="Zoom in"
-              className="h-9 w-9 flex items-center justify-center text-white hover:bg-white/10 disabled:opacity-35 transition-colors"
+              className="h-9 w-9 flex items-center justify-center text-theme-text hover:bg-theme-surface-hover disabled:opacity-35 transition-colors"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -276,7 +321,7 @@ export function ProductZoomModal({
                 type="button"
                 onClick={resetTransform}
                 aria-label="Reset zoom"
-                className="h-9 px-2.5 border-l border-white/20 flex items-center justify-center text-neutral-300 hover:text-white hover:bg-white/10 transition-colors"
+                className="h-9 px-2.5 border-l border-theme-border-strong flex items-center justify-center text-theme-muted hover:text-theme-text hover:bg-theme-surface-hover transition-colors"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
@@ -287,7 +332,7 @@ export function ProductZoomModal({
             type="button"
             onClick={onClose}
             aria-label="Close zoom preview"
-            className="h-9 px-3 border border-white/25 bg-white text-[#080808] hover:bg-neutral-200 transition-colors inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em]"
+            className="h-9 px-3 border border-theme-accent bg-theme-accent text-theme-accent-fg hover:bg-theme-accent-hover transition-colors duration-300 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em]"
           >
             <X className="h-4 w-4" />
             <span className="hidden sm:inline">Close</span>
@@ -305,19 +350,14 @@ export function ProductZoomModal({
         <div
           ref={stageRef}
           onClick={handleStageClick}
-          onWheel={(e) => {
-            e.preventDefault();
-            applyZoom(scale + (e.deltaY < 0 ? 0.35 : -0.35));
-          }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
           onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
           data-zoom-scale={scale}
-          className={`relative aspect-square w-full max-w-[min(86vw,70vh)] bg-[#ECEAE4] overflow-hidden border border-white/15 shadow-2xl touch-none ${
+          className={`relative aspect-square w-full max-w-[min(86vw,70vh)] bg-theme-studio overflow-hidden border border-theme-border shadow-2xl touch-none transition-colors duration-300 ${
             scale > 1
               ? isDragging
                 ? 'cursor-grabbing'
@@ -347,8 +387,8 @@ export function ProductZoomModal({
       </div>
 
       {/* Bottom Gesture Hint */}
-      <div className="px-4 py-3 text-center border-t border-white/10 bg-[#080808]">
-        <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-neutral-400">
+      <div className="px-4 py-3 text-center border-t border-theme-border bg-theme-surface transition-colors duration-300">
+        <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-theme-muted">
           Click or pinch to zoom · Drag to pan when zoomed · Press ESC to close
         </p>
       </div>

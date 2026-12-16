@@ -44,9 +44,9 @@ export function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
-    <article className="group flex flex-col bg-white border border-black/8 transition-shadow duration-300 hover:shadow-[0_12px_30px_rgba(0,0,0,0.06)]">
+    <article className="group flex flex-col bg-theme-surface border border-theme-border transition-[background-color,border-color,box-shadow] duration-300 hover:shadow-[0_12px_30px_rgba(0,0,0,0.06)] dark:hover:shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
       {/* Studio Product Media Container */}
-      <div className="relative aspect-square w-full overflow-hidden bg-[#ECEAE4]">
+      <div className="relative aspect-square w-full overflow-hidden bg-theme-studio transition-colors duration-300">
         <button
           type="button"
           onClick={() => navigateTo('product', { productSlug: product.slug })}
@@ -65,7 +65,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
         {/* Single subtle corner tag only (no badge clusters) */}
         {(discountPercent || product.isNewArrival) && (
-          <span className="pointer-events-none absolute top-3 left-3 bg-[#080808] text-white font-mono text-[10px] tracking-[0.14em] uppercase px-2 py-0.5">
+          <span className="pointer-events-none absolute top-3 left-3 bg-theme-accent text-theme-accent-fg font-mono text-[10px] tracking-[0.14em] uppercase px-2 py-0.5 transition-colors duration-300">
             {discountPercent ? `-${discountPercent}%` : 'NEW'}
           </span>
         )}
@@ -76,10 +76,10 @@ export function ProductCard({ product }: ProductCardProps) {
             type="button"
             onClick={() => toggleWishlist(product.id)}
             aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-            className={`h-9 w-9 flex items-center justify-center transition-colors border ${
+            className={`h-9 w-9 flex items-center justify-center transition-colors duration-300 border ${
               wishlisted
-                ? 'bg-[#080808] text-white border-[#080808]'
-                : 'bg-white/95 text-[#080808] border-black/10 hover:bg-[#080808] hover:text-white'
+                ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
+                : 'bg-theme-overlay text-theme-text border-theme-border hover:bg-theme-accent hover:text-theme-accent-fg hover:border-theme-accent'
             }`}
           >
             <Heart className={`h-4 w-4 ${wishlisted ? 'fill-current' : ''}`} strokeWidth={1.75} />
@@ -89,7 +89,7 @@ export function ProductCard({ product }: ProductCardProps) {
             type="button"
             onClick={() => openQuickView(product)}
             aria-label={`Quick view ${product.name}`}
-            className="h-9 w-9 flex items-center justify-center bg-white/95 text-[#080808] border border-black/10 hover:bg-[#080808] hover:text-white transition-colors"
+            className="h-9 w-9 flex items-center justify-center bg-theme-overlay text-theme-text border border-theme-border hover:bg-theme-accent hover:text-theme-accent-fg hover:border-theme-accent transition-colors duration-300"
           >
             <Eye className="h-4 w-4" strokeWidth={1.75} />
           </button>
@@ -99,12 +99,12 @@ export function ProductCard({ product }: ProductCardProps) {
       {/* Product Metadata & Contiguous Quick-Select Purchase Strip */}
       <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
         <div>
-          <div className="flex items-center justify-between gap-2 h-4 text-[11px] uppercase tracking-[0.12em] text-[#777777]">
+          <div className="flex items-center justify-between gap-2 h-4 text-[11px] uppercase tracking-[0.12em] text-theme-muted transition-colors duration-300">
             <span className="whitespace-nowrap shrink-0">{product.category}</span>
             <span className="truncate text-right">{selectedColor}</span>
           </div>
 
-          <h3 className="mt-1.5 font-display text-[15px] sm:text-base font-semibold text-[#080808] leading-snug line-clamp-1">
+          <h3 className="mt-1.5 font-display text-[15px] sm:text-base font-semibold text-theme-text leading-snug line-clamp-1 transition-colors duration-300">
             <button
               type="button"
               onClick={() => navigateTo('product', { productSlug: product.slug })}
@@ -116,11 +116,11 @@ export function ProductCard({ product }: ProductCardProps) {
 
           <div className="mt-2 flex items-center justify-between gap-2">
             <div className="flex items-baseline gap-2.5 font-mono tabular-nums">
-              <span className="text-[15px] font-medium text-[#080808]">
+              <span className="text-[15px] font-medium text-theme-text transition-colors duration-300">
                 {formatBDT(product.price)}
               </span>
               {product.originalPrice && product.originalPrice > product.price && (
-                <span className="text-xs text-[#777777] line-through">
+                <span className="text-xs text-theme-muted line-through transition-colors duration-300">
                   {formatBDT(product.originalPrice)}
                 </span>
               )}
@@ -144,8 +144,8 @@ export function ProductCard({ product }: ProductCardProps) {
                       aria-pressed={active}
                       className={`h-4 w-4 rounded-full border transition-transform ${
                         active
-                          ? 'border-[#080808] ring-1 ring-[#080808] ring-offset-1 scale-110'
-                          : 'border-black/25 hover:scale-110'
+                          ? 'border-theme-text ring-1 ring-theme-text ring-offset-1 ring-offset-theme-surface scale-110'
+                          : 'border-theme-border-strong hover:scale-110'
                       }`}
                       style={{ backgroundColor: color.hex }}
                     />
@@ -157,10 +157,10 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
 
         {/* Size Selection + Add to Cart */}
-        <div className="mt-4 pt-3.5 border-t border-black/8 space-y-2.5">
+        <div className="mt-4 pt-3.5 border-t border-theme-border space-y-2.5 transition-colors duration-300">
           {product.requiresSize && (
             <div className="flex items-center justify-between gap-1.5">
-              <span className="text-[11px] uppercase tracking-[0.12em] text-[#777777]">
+              <span className="text-[11px] uppercase tracking-[0.12em] text-theme-muted transition-colors duration-300">
                 Size
               </span>
               <div className="flex items-center gap-1" role="group" aria-label={`Select size for ${product.name}`}>
@@ -175,10 +175,10 @@ export function ProductCard({ product }: ProductCardProps) {
                         setSizePrompt(null);
                       }}
                       aria-pressed={active}
-                      className={`h-7 min-w-[28px] px-1.5 text-[11px] font-mono font-medium transition-colors border ${
+                      className={`h-7 min-w-[28px] px-1.5 text-[11px] font-mono font-medium transition-colors duration-300 border ${
                         active
-                          ? 'bg-[#080808] text-white border-[#080808]'
-                          : 'bg-transparent text-[#080808] border-black/15 hover:border-[#080808]'
+                          ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
+                          : 'bg-transparent text-theme-text border-theme-border-strong hover:border-theme-text'
                       }`}
                     >
                       {size}
@@ -190,7 +190,7 @@ export function ProductCard({ product }: ProductCardProps) {
           )}
 
           {sizePrompt && (
-            <p className="text-[11px] text-red-700 font-medium" role="alert">
+            <p className="text-[11px] text-theme-danger font-medium animate-section-fade" role="alert">
               {sizePrompt} before adding to bag.
             </p>
           )}
@@ -198,7 +198,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <button
             type="button"
             onClick={handleQuickAdd}
-            className="w-full h-10 bg-[#080808] text-white text-xs font-medium tracking-[0.16em] uppercase flex items-center justify-center gap-2 hover:bg-neutral-800 transition-colors whitespace-nowrap"
+            className="w-full h-10 bg-theme-accent text-theme-accent-fg text-xs font-medium tracking-[0.16em] uppercase flex items-center justify-center gap-2 hover:bg-theme-accent-hover transition-colors duration-300 whitespace-nowrap"
           >
             <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.75} />
             ADD TO CART

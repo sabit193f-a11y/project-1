@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { useAnimatedVisibility } from '../hooks/useAnimatedVisibility';
 import { formatBDT } from '../utils/storeLogic';
 import { ProductVisual } from './ProductVisual';
 
@@ -14,6 +15,7 @@ export function CartDrawer() {
     removeFromCart,
     navigateTo,
   } = useStore();
+  const { shouldRender, isClosing } = useAnimatedVisibility(isCartOpen, 220);
 
   useEffect(() => {
     if (!isCartOpen) return;
@@ -27,7 +29,7 @@ export function CartDrawer() {
     return () => window.removeEventListener('keydown', handleKey);
   }, [isCartOpen, setIsCartOpen]);
 
-  if (!isCartOpen) return null;
+  if (!shouldRender) return null;
 
   return (
     <div
@@ -37,13 +39,19 @@ export function CartDrawer() {
       aria-label="Shopping Bag"
     >
       <div
-        className="fixed inset-0 bg-black/65 backdrop-blur-xs"
+        className={`fixed inset-0 bg-black/65 backdrop-blur-xs ${
+          isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'
+        }`}
         onClick={() => setIsCartOpen(false)}
       />
 
-      <aside className="relative z-10 w-full max-w-md bg-white text-[#080808] h-full flex flex-col border-l border-black/15 shadow-2xl animate-drawer-in">
+      <aside
+        className={`relative z-10 w-full max-w-md bg-theme-surface text-theme-text h-full flex flex-col border-l border-theme-border shadow-2xl transition-colors duration-300 ${
+          isClosing ? 'animate-drawer-out' : 'animate-drawer-in'
+        }`}
+      >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-black/10">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-theme-border transition-colors duration-300">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-5 w-5" strokeWidth={1.75} />
             <h2 className="font-display text-base font-bold tracking-[0.14em] uppercase">
@@ -54,7 +62,7 @@ export function CartDrawer() {
             type="button"
             onClick={() => setIsCartOpen(false)}
             aria-label="Close shopping bag"
-            className="h-10 w-10 flex items-center justify-center text-[#777777] hover:text-[#080808] transition-colors"
+            className="h-10 w-10 flex items-center justify-center text-theme-muted hover:text-theme-text transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
@@ -64,31 +72,31 @@ export function CartDrawer() {
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {cart.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-12">
-              <div className="h-16 w-16 bg-[#F5F4F1] flex items-center justify-center mb-4">
-                <ShoppingBag className="h-7 w-7 text-[#777777]" strokeWidth={1.5} />
+              <div className="h-16 w-16 bg-theme-surface-alt flex items-center justify-center mb-4 transition-colors duration-300">
+                <ShoppingBag className="h-7 w-7 text-theme-muted" strokeWidth={1.5} />
               </div>
-              <p className="font-display text-lg font-semibold text-[#080808]">
+              <p className="font-display text-lg font-semibold text-theme-text">
                 Your bag is empty
               </p>
-              <p className="mt-1.5 text-sm text-[#777777] max-w-xs">
+              <p className="mt-1.5 text-sm text-theme-muted max-w-xs">
                 Explore our latest streetwear tees, tailored shirts, and seasonal essentials.
               </p>
               <button
                 type="button"
                 onClick={() => navigateTo('shop', { category: 'All' })}
-                className="mt-6 h-11 px-7 bg-[#080808] text-white text-xs font-semibold tracking-[0.18em] uppercase hover:bg-neutral-800 transition-colors"
+                className="mt-6 h-11 px-7 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.18em] uppercase hover:bg-theme-accent-hover transition-colors duration-300"
               >
                 CONTINUE SHOPPING
               </button>
             </div>
           ) : (
-            <ul className="divide-y divide-black/10">
+            <ul className="divide-y divide-theme-border">
               {cart.map((item) => (
                 <li key={item.key} className="py-4 flex gap-4">
                   <button
                     type="button"
                     onClick={() => navigateTo('product', { productSlug: item.slug })}
-                    className="h-24 w-20 shrink-0 bg-[#ECEAE4] overflow-hidden"
+                    className="h-24 w-20 shrink-0 bg-theme-studio overflow-hidden"
                     aria-label={`View ${item.name}`}
                   >
                     <ProductVisual
@@ -96,6 +104,7 @@ export function CartDrawer() {
                       alt={item.name}
                       title={item.name}
                       variant={item.visualVariant}
+                      colorName={item.color}
                     />
                   </button>
 
@@ -105,12 +114,12 @@ export function CartDrawer() {
                         <button
                           type="button"
                           onClick={() => navigateTo('product', { productSlug: item.slug })}
-                          className="font-display text-sm font-semibold text-[#080808] text-left hover:underline leading-snug"
+                          className="font-display text-sm font-semibold text-theme-text text-left hover:underline leading-snug"
                         >
                           {item.name}
                         </button>
-                        <p className="mt-1 text-xs text-[#777777]">
-                          Size: <strong className="text-[#080808]">{item.size}</strong> ·{' '}
+                        <p className="mt-1 text-xs text-theme-muted">
+                          Size: <strong className="text-theme-text">{item.size}</strong> ·{' '}
                           {item.color}
                         </p>
                       </div>
@@ -118,19 +127,19 @@ export function CartDrawer() {
                         type="button"
                         onClick={() => removeFromCart(item.key)}
                         aria-label={`Remove ${item.name} (${item.size}) from bag`}
-                        className="h-8 w-8 flex items-center justify-center text-[#777777] hover:text-red-700 transition-colors shrink-0"
+                        className="h-8 w-8 flex items-center justify-center text-theme-muted hover:text-theme-danger transition-colors shrink-0"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
 
                     <div className="mt-3 flex items-center justify-between">
-                      <div className="inline-flex items-center border border-black/15">
+                      <div className="inline-flex items-center border border-theme-border-strong">
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.key, -1)}
                           aria-label={`Decrease quantity for ${item.name}`}
-                          className="h-8 w-8 flex items-center justify-center hover:bg-[#F5F4F1]"
+                          className="h-8 w-8 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
                         >
                           <Minus className="h-3 w-3" />
                         </button>
@@ -141,13 +150,13 @@ export function CartDrawer() {
                           type="button"
                           onClick={() => updateQuantity(item.key, 1)}
                           aria-label={`Increase quantity for ${item.name}`}
-                          className="h-8 w-8 flex items-center justify-center hover:bg-[#F5F4F1]"
+                          className="h-8 w-8 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
                         >
                           <Plus className="h-3 w-3" />
                         </button>
                       </div>
 
-                      <span className="font-mono text-sm font-semibold text-[#080808] tabular-nums">
+                      <span className="font-mono text-sm font-semibold text-theme-text tabular-nums">
                         {formatBDT(item.price * item.quantity)}
                       </span>
                     </div>
@@ -160,15 +169,15 @@ export function CartDrawer() {
 
         {/* Footer Totals & Checkout CTA */}
         {cart.length > 0 && (
-          <div className="border-t border-black/10 bg-[#F5F4F1] px-6 py-5 space-y-4">
+          <div className="border-t border-theme-border bg-theme-surface-alt px-6 py-5 space-y-4 transition-colors duration-300">
             <div className="space-y-1.5 text-sm">
-              <div className="flex items-center justify-between text-[#777777]">
+              <div className="flex items-center justify-between text-theme-muted">
                 <span>Subtotal</span>
-                <span className="font-mono tabular-nums text-[#080808]">
+                <span className="font-mono tabular-nums text-theme-text">
                   {formatBDT(cartTotals.subtotal)}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-base font-semibold text-[#080808] pt-1.5 border-t border-black/10">
+              <div className="flex items-center justify-between text-base font-semibold text-theme-text pt-1.5 border-t border-theme-border">
                 <span>Total</span>
                 <span className="font-mono tabular-nums">
                   {formatBDT(cartTotals.total)}
@@ -180,7 +189,7 @@ export function CartDrawer() {
               <button
                 type="button"
                 onClick={() => navigateTo('checkout')}
-                className="w-full h-12 bg-[#080808] text-white text-xs font-semibold tracking-[0.18em] uppercase flex items-center justify-center gap-2 hover:bg-neutral-800 transition-colors"
+                className="w-full h-12 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.18em] uppercase flex items-center justify-center gap-2 hover:bg-theme-accent-hover transition-colors duration-300"
               >
                 PROCEED TO CHECKOUT
                 <ArrowRight className="h-4 w-4" />
@@ -188,7 +197,7 @@ export function CartDrawer() {
               <button
                 type="button"
                 onClick={() => navigateTo('shop', { category: 'All' })}
-                className="w-full h-10 border border-black/20 bg-white text-[#080808] text-xs font-medium tracking-[0.16em] uppercase hover:bg-neutral-100 transition-colors"
+                className="w-full h-10 border border-theme-border-strong bg-theme-surface text-theme-text text-xs font-medium tracking-[0.16em] uppercase hover:bg-theme-surface-hover transition-colors duration-300"
               >
                 CONTINUE SHOPPING
               </button>

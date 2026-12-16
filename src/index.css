@@ -1,6 +1,68 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
-@theme {
+:root {
+  color-scheme: light;
+  --theme-bg: #F5F4F1;
+  --theme-surface: #FFFFFF;
+  --theme-surface-alt: #ECEAE4;
+  --theme-surface-subtle: #EAE7E0;
+  --theme-surface-hover: #F0EEE8;
+  --theme-header-bg: rgba(255, 255, 255, 0.94);
+  --theme-announcement-bg: #ECEAE4;
+  --theme-banner-bg: #ECEAE4;
+  --theme-footer-bg: #ECEAE4;
+  --theme-hero-bg: #EAE7E0;
+  --theme-studio-bg: #ECEAE4;
+  --theme-studio-svg-bg: #ECEAE4;
+  --theme-input-bg: #FFFFFF;
+  --theme-text: #080808;
+  --theme-text-secondary: #3B3B3B;
+  --theme-text-muted: #63615C;
+  --theme-border: rgba(8, 8, 8, 0.11);
+  --theme-border-strong: rgba(8, 8, 8, 0.24);
+  --theme-accent-bg: #080808;
+  --theme-accent-text: #FFFFFF;
+  --theme-accent-hover: #242424;
+  --theme-badge-muted-bg: rgba(8, 8, 8, 0.08);
+  --theme-overlay-bg: rgba(255, 255, 255, 0.92);
+  --theme-danger: #B91C1C;
+  --theme-danger-bg: #FEF2F2;
+  --theme-danger-border: #FECACA;
+}
+
+html.dark,
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-bg: #0C0C0E;
+  --theme-surface: #141417;
+  --theme-surface-alt: #1B1B1F;
+  --theme-surface-subtle: #101013;
+  --theme-surface-hover: #1F1F24;
+  --theme-header-bg: rgba(12, 12, 14, 0.94);
+  --theme-announcement-bg: #080808;
+  --theme-banner-bg: #080808;
+  --theme-footer-bg: #080808;
+  --theme-hero-bg: #080808;
+  --theme-studio-bg: #1E1E22;
+  --theme-studio-svg-bg: #232328;
+  --theme-input-bg: #1B1B1F;
+  --theme-text: #F5F4F1;
+  --theme-text-secondary: #D4D4D8;
+  --theme-text-muted: #A09E98;
+  --theme-border: rgba(255, 255, 255, 0.12);
+  --theme-border-strong: rgba(255, 255, 255, 0.24);
+  --theme-accent-bg: #F5F4F1;
+  --theme-accent-text: #080808;
+  --theme-accent-hover: #E2E0DA;
+  --theme-badge-muted-bg: rgba(255, 255, 255, 0.15);
+  --theme-overlay-bg: rgba(20, 20, 23, 0.90);
+  --theme-danger: #F87171;
+  --theme-danger-bg: rgba(127, 29, 29, 0.42);
+  --theme-danger-border: rgba(248, 113, 113, 0.4);
+}
+
+@theme inline {
   --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
@@ -8,18 +70,48 @@
   --color-stone-bg: #F5F4F1;
   --color-studio-card: #ECEAE4;
   --color-charcoal-muted: #777777;
+  --color-theme-bg: var(--theme-bg);
+  --color-theme-surface: var(--theme-surface);
+  --color-theme-surface-alt: var(--theme-surface-alt);
+  --color-theme-surface-subtle: var(--theme-surface-subtle);
+  --color-theme-surface-hover: var(--theme-surface-hover);
+  --color-theme-header: var(--theme-header-bg);
+  --color-theme-announcement: var(--theme-announcement-bg);
+  --color-theme-banner: var(--theme-banner-bg);
+  --color-theme-footer: var(--theme-footer-bg);
+  --color-theme-hero: var(--theme-hero-bg);
+  --color-theme-studio: var(--theme-studio-bg);
+  --color-theme-studio-svg: var(--theme-studio-svg-bg);
+  --color-theme-input: var(--theme-input-bg);
+  --color-theme-text: var(--theme-text);
+  --color-theme-text-secondary: var(--theme-text-secondary);
+  --color-theme-muted: var(--theme-text-muted);
+  --color-theme-border: var(--theme-border);
+  --color-theme-border-strong: var(--theme-border-strong);
+  --color-theme-accent: var(--theme-accent-bg);
+  --color-theme-accent-fg: var(--theme-accent-text);
+  --color-theme-accent-hover: var(--theme-accent-hover);
+  --color-theme-badge-muted: var(--theme-badge-muted-bg);
+  --color-theme-overlay: var(--theme-overlay-bg);
+  --color-theme-danger: var(--theme-danger);
+  --color-theme-danger-bg: var(--theme-danger-bg);
+  --color-theme-danger-border: var(--theme-danger-border);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: #F5F4F1;
-    color: #080808;
+    background-color: var(--theme-bg);
+    color: var(--theme-text);
+    transition: background-color 300ms ease, color 300ms ease;
   }
 
   body {
     overflow-x: hidden;
+    background-color: var(--theme-bg);
+    color: var(--theme-text);
+    transition: background-color 300ms ease, color 300ms ease;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -31,7 +123,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #080808;
+    outline: 2px solid var(--theme-text);
     outline-offset: 2px;
   }
 }
@@ -39,27 +131,153 @@
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageEnterForward {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageExitForward {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes pageEnterBack {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageExitBack {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(14px, 0, 0);
+  }
+}
+
+@keyframes sectionFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes backdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }
 
 @keyframes drawerSlideIn {
   from {
-    transform: translateX(100%);
+    transform: translate3d(100%, 0, 0);
   }
   to {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes drawerSlideOut {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
   }
 }
 
 @keyframes modalFadeIn {
   from {
     opacity: 0;
-    transform: scale(0.98);
+    transform: translate3d(0, 8px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes modalFadeOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.98);
+  }
+}
+
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -5px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes dropdownOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.98);
+  }
+}
+
+@keyframes zoomOverlayIn {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
   }
   to {
     opacity: 1;
@@ -67,16 +285,89 @@
   }
 }
 
+@keyframes zoomOverlayOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
 .animate-fade-up {
-  animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeSlideUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-page-enter-forward {
+  animation: pageEnterForward 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+.animate-page-exit-forward {
+  animation: pageExitForward 150ms cubic-bezier(0.4, 0, 1, 1) both;
+  will-change: opacity, transform;
+}
+
+.animate-page-enter-back {
+  animation: pageEnterBack 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+.animate-page-exit-back {
+  animation: pageExitBack 150ms cubic-bezier(0.4, 0, 1, 1) both;
+  will-change: opacity, transform;
+}
+
+.animate-section-fade {
+  animation: sectionFadeIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-backdrop-in {
+  animation: backdropIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-backdrop-out {
+  animation: backdropOut 200ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 .animate-drawer-in {
-  animation: drawerSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: drawerSlideIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform;
+}
+
+.animate-drawer-out {
+  animation: drawerSlideOut 220ms cubic-bezier(0.4, 0, 1, 1) both;
+  will-change: transform;
 }
 
 .animate-modal-in {
-  animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: modalFadeIn 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+.animate-modal-out {
+  animation: modalFadeOut 200ms cubic-bezier(0.4, 0, 1, 1) both;
+  will-change: opacity, transform;
+}
+
+.animate-dropdown-in {
+  animation: dropdownIn 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: top right;
+}
+
+.animate-dropdown-out {
+  animation: dropdownOut 150ms cubic-bezier(0.4, 0, 1, 1) both;
+  transform-origin: top right;
+}
+
+.animate-zoom-in {
+  animation: zoomOverlayIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-zoom-out {
+  animation: zoomOverlayOut 200ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 .flip-perspective {
@@ -113,8 +404,21 @@
     scroll-behavior: auto;
   }
   .animate-fade-up,
+  .animate-page-enter-forward,
+  .animate-page-exit-forward,
+  .animate-page-enter-back,
+  .animate-page-exit-back,
+  .animate-section-fade,
+  .animate-backdrop-in,
+  .animate-backdrop-out,
   .animate-drawer-in,
-  .animate-modal-in {
+  .animate-drawer-out,
+  .animate-modal-in,
+  .animate-modal-out,
+  .animate-dropdown-in,
+  .animate-dropdown-out,
+  .animate-zoom-in,
+  .animate-zoom-out {
     animation: none !important;
   }
   .flip-card-inner,

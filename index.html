@@ -21,8 +21,19 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('twins_fashion_theme_v1');
+          var theme = saved === 'dark' ? 'dark' : 'light';
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#F5F4F1] text-[#080808] antialiased selection:bg-[#080808] selection:text-white">
+  <body class="bg-theme-bg text-theme-text antialiased transition-colors duration-300 selection:bg-theme-accent selection:text-theme-accent-fg">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

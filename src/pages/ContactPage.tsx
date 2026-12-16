@@ -26,17 +26,17 @@ export function ContactPage() {
   );
 
   return (
-    <div className="bg-[#F5F4F1] text-[#080808]">
+    <div className="bg-theme-bg text-theme-text transition-colors duration-300">
       {/* Header Banner */}
-      <section className="bg-[#080808] text-white border-b border-white/10">
+      <section className="bg-theme-banner text-theme-text border-b border-theme-border transition-colors duration-300">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
-          <p className="text-[11px] uppercase tracking-[0.24em] text-neutral-400">
+          <p className="text-[11px] uppercase tracking-[0.24em] text-theme-muted">
             TWINS FASHION / KISHOREGANJ
           </p>
-          <h1 className="mt-2 font-display text-4xl sm:text-5xl font-extrabold uppercase tracking-tight">
+          <h1 className="mt-2 font-display text-4xl sm:text-5xl font-extrabold uppercase tracking-tight text-theme-text">
             Contact Us
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-neutral-400 max-w-xl">
+          <p className="mt-3 text-sm sm:text-base text-theme-muted max-w-xl">
             Reach out for sizing assistance, order updates, or visit our store location in Kishoreganj, Bangladesh.
           </p>
         </div>
@@ -46,36 +46,36 @@ export function ContactPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* Store Information & Direct Action Links */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-white border border-black/10 p-7 sm:p-8 space-y-6">
+            <div className="bg-theme-surface border border-theme-border p-7 sm:p-8 space-y-6 transition-colors duration-300">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.2em] text-[#777777]">
+                <p className="text-[11px] uppercase tracking-[0.2em] text-theme-muted">
                   Store Information
                 </p>
-                <h2 className="mt-1 font-display text-2xl font-bold uppercase text-[#080808]">
+                <h2 className="mt-1 font-display text-2xl font-bold uppercase text-theme-text">
                   {BRAND_INFO.name}
                 </h2>
               </div>
 
               <div className="space-y-4 text-sm">
                 <div className="flex items-start gap-3">
-                  <MapPin className="h-5 w-5 shrink-0 mt-0.5 text-[#080808]" />
+                  <MapPin className="h-5 w-5 shrink-0 mt-0.5 text-theme-text" />
                   <div>
-                    <span className="block text-xs uppercase tracking-[0.14em] text-[#777777]">
+                    <span className="block text-xs uppercase tracking-[0.14em] text-theme-muted">
                       Address
                     </span>
-                    <span className="font-medium text-[#080808]">{BRAND_INFO.address}</span>
+                    <span className="font-medium text-theme-text">{BRAND_INFO.address}</span>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Phone className="h-5 w-5 shrink-0 mt-0.5 text-[#080808]" />
+                  <Phone className="h-5 w-5 shrink-0 mt-0.5 text-theme-text" />
                   <div>
-                    <span className="block text-xs uppercase tracking-[0.14em] text-[#777777]">
+                    <span className="block text-xs uppercase tracking-[0.14em] text-theme-muted">
                       Phone
                     </span>
                     <a
                       href={BRAND_INFO.phoneTel}
-                      className="font-mono font-medium text-[#080808] hover:underline"
+                      className="font-mono font-medium text-theme-text hover:underline"
                     >
                       {BRAND_INFO.phoneDisplay}
                     </a>
@@ -83,16 +83,16 @@ export function ContactPage() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <MessageCircle className="h-5 w-5 shrink-0 mt-0.5 text-[#080808]" />
+                  <MessageCircle className="h-5 w-5 shrink-0 mt-0.5 text-theme-text" />
                   <div>
-                    <span className="block text-xs uppercase tracking-[0.14em] text-[#777777]">
+                    <span className="block text-xs uppercase tracking-[0.14em] text-theme-muted">
                       WhatsApp
                     </span>
                     <a
                       href={BRAND_INFO.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-mono font-medium text-[#080808] hover:underline"
+                      className="font-mono font-medium text-theme-text hover:underline"
                     >
                       {BRAND_INFO.phoneDisplay}
                     </a>
@@ -101,10 +101,10 @@ export function ContactPage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-4 border-t border-black/10 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5">
+              <div className="pt-4 border-t border-theme-border grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5">
                 <a
                   href={BRAND_INFO.phoneTel}
-                  className="h-11 px-4 bg-[#080808] text-white text-xs font-semibold tracking-[0.16em] uppercase inline-flex items-center justify-center gap-2 hover:bg-neutral-800 transition-colors"
+                  className="h-11 px-4 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.16em] uppercase inline-flex items-center justify-center gap-2 hover:bg-theme-accent-hover transition-colors duration-300"
                 >
                   <Phone className="h-4 w-4" />
                   Call Now ({BRAND_INFO.phoneDisplay})
@@ -114,7 +114,7 @@ export function ContactPage() {
                   href={BRAND_INFO.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-11 px-4 border border-[#080808] bg-white text-[#080808] text-xs font-semibold tracking-[0.16em] uppercase inline-flex items-center justify-center gap-2 hover:bg-[#080808] hover:text-white transition-colors"
+                  className="h-11 px-4 border border-theme-text bg-theme-input text-theme-text text-xs font-semibold tracking-[0.16em] uppercase inline-flex items-center justify-center gap-2 hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300"
                 >
                   <MessageCircle className="h-4 w-4" />
                   Chat on WhatsApp
@@ -124,7 +124,7 @@ export function ContactPage() {
                   href={BRAND_INFO.facebookUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-11 px-4 border border-black/20 bg-white text-[#080808] text-xs font-semibold tracking-[0.16em] uppercase inline-flex items-center justify-center gap-2 hover:border-[#080808] transition-colors"
+                  className="h-11 px-4 border border-theme-border-strong bg-theme-input text-theme-text text-xs font-semibold tracking-[0.16em] uppercase inline-flex items-center justify-center gap-2 hover:border-theme-text transition-colors duration-300"
                 >
                   Facebook Page
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -134,23 +134,23 @@ export function ContactPage() {
           </div>
 
           {/* Contact Form */}
-          <div className="lg:col-span-7 bg-white border border-black/10 p-7 sm:p-8">
-            <h2 className="font-display text-xl font-bold uppercase tracking-wide text-[#080808]">
+          <div className="lg:col-span-7 bg-theme-surface border border-theme-border p-7 sm:p-8 transition-colors duration-300">
+            <h2 className="font-display text-xl font-bold uppercase tracking-wide text-theme-text">
               Send Us A Message
             </h2>
-            <p className="mt-1.5 text-sm text-[#777777]">
+            <p className="mt-1.5 text-sm text-theme-muted">
               Ask about product sizing, stock inquiries, or custom delivery requests.
             </p>
 
             {submitted ? (
-              <div className="mt-6 p-6 bg-[#F5F4F1] border border-black/15 space-y-4">
-                <div className="flex items-center gap-2.5 text-[#080808]">
+              <div className="mt-6 p-6 bg-theme-surface-alt border border-theme-border-strong space-y-4 animate-section-fade transition-colors duration-300">
+                <div className="flex items-center gap-2.5 text-theme-text">
                   <CheckCircle2 className="h-5 w-5" />
                   <h3 className="font-display text-base font-bold uppercase">
                     Inquiry Ready
                   </h3>
                 </div>
-                <p className="text-sm text-neutral-700">
+                <p className="text-sm text-theme-text-secondary">
                   Thank you, <strong>{name}</strong>. For the fastest response from our store team, send your inquiry directly on WhatsApp or call {BRAND_INFO.phoneDisplay}.
                 </p>
                 <div className="flex flex-wrap gap-3">
@@ -158,7 +158,7 @@ export function ContactPage() {
                     href={whatsappDirectInquiryUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-10 px-5 bg-[#080808] text-white text-xs font-semibold tracking-[0.16em] uppercase inline-flex items-center gap-2"
+                    className="h-10 px-5 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.16em] uppercase inline-flex items-center gap-2 hover:bg-theme-accent-hover transition-colors duration-300"
                   >
                     Send on WhatsApp
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -171,21 +171,21 @@ export function ContactPage() {
                       setPhone('');
                       setMessage('');
                     }}
-                    className="h-10 px-5 border border-black/20 text-xs font-semibold tracking-[0.16em] uppercase hover:border-[#080808]"
+                    className="h-10 px-5 border border-theme-border-strong text-theme-text text-xs font-semibold tracking-[0.16em] uppercase hover:border-theme-text transition-colors duration-300"
                   >
                     Send Another
                   </button>
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+              <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5 animate-section-fade">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="block text-xs font-semibold uppercase tracking-[0.14em] mb-2"
+                      className="block text-xs font-semibold uppercase tracking-[0.14em] mb-2 text-theme-text"
                     >
-                      Your Name <span className="text-red-700">*</span>
+                      Your Name <span className="text-theme-danger">*</span>
                     </label>
                     <input
                       id="contact-name"
@@ -193,15 +193,15 @@ export function ContactPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Full name"
-                      className="w-full h-11 px-3.5 border border-black/20 text-sm focus:border-[#080808] focus:outline-none"
+                      className="w-full h-11 px-3.5 border border-theme-border-strong bg-theme-input text-theme-text placeholder:text-theme-muted text-sm focus:border-theme-text focus:outline-none transition-colors duration-300"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="contact-phone"
-                      className="block text-xs font-semibold uppercase tracking-[0.14em] mb-2"
+                      className="block text-xs font-semibold uppercase tracking-[0.14em] mb-2 text-theme-text"
                     >
-                      Phone / WhatsApp <span className="text-red-700">*</span>
+                      Phone / WhatsApp <span className="text-theme-danger">*</span>
                     </label>
                     <input
                       id="contact-phone"
@@ -209,7 +209,7 @@ export function ContactPage() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="01XXX-XXXXXX"
-                      className="w-full h-11 px-3.5 border border-black/20 text-sm font-mono focus:border-[#080808] focus:outline-none"
+                      className="w-full h-11 px-3.5 border border-theme-border-strong bg-theme-input text-theme-text placeholder:text-theme-muted text-sm font-mono focus:border-theme-text focus:outline-none transition-colors duration-300"
                     />
                   </div>
                 </div>
@@ -217,9 +217,9 @@ export function ContactPage() {
                 <div>
                   <label
                     htmlFor="contact-message"
-                    className="block text-xs font-semibold uppercase tracking-[0.14em] mb-2"
+                    className="block text-xs font-semibold uppercase tracking-[0.14em] mb-2 text-theme-text"
                   >
-                    Message <span className="text-red-700">*</span>
+                    Message <span className="text-theme-danger">*</span>
                   </label>
                   <textarea
                     id="contact-message"
@@ -227,19 +227,19 @@ export function ContactPage() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="How can we help you?"
-                    className="w-full p-3.5 border border-black/20 text-sm focus:border-[#080808] focus:outline-none"
+                    className="w-full p-3.5 border border-theme-border-strong bg-theme-input text-theme-text placeholder:text-theme-muted text-sm focus:border-theme-text focus:outline-none transition-colors duration-300"
                   />
                 </div>
 
                 {formError && (
-                  <p className="text-xs font-medium text-red-700" role="alert">
+                  <p className="text-xs font-medium text-theme-danger" role="alert">
                     {formError}
                   </p>
                 )}
 
                 <button
                   type="submit"
-                  className="h-12 px-8 bg-[#080808] text-white text-xs font-semibold tracking-[0.18em] uppercase hover:bg-neutral-800 transition-colors"
+                  className="h-12 px-8 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.18em] uppercase hover:bg-theme-accent-hover transition-colors duration-300"
                 >
                   SEND MESSAGE
                 </button>
@@ -249,13 +249,13 @@ export function ContactPage() {
         </div>
 
         {/* Google Maps Location Section */}
-        <section className="bg-white border border-black/10 overflow-hidden">
-          <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/10">
+        <section className="bg-theme-surface border border-theme-border overflow-hidden transition-colors duration-300">
+          <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-theme-border">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.2em] text-[#777777]">
+              <p className="text-[11px] uppercase tracking-[0.2em] text-theme-muted">
                 Store Location
               </p>
-              <h2 className="mt-1 font-display text-xl font-bold uppercase text-[#080808]">
+              <h2 className="mt-1 font-display text-xl font-bold uppercase text-theme-text">
                 {BRAND_INFO.address}
               </h2>
             </div>
@@ -263,19 +263,19 @@ export function ContactPage() {
               href={BRAND_INFO.mapDirectUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase text-[#080808] hover:underline"
+              className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase text-theme-text hover:underline"
             >
               Open in Google Maps
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>
-          <div className="aspect-[16/7] min-h-[280px] w-full bg-[#ECEAE4]">
+          <div className="aspect-[16/7] min-h-[280px] w-full bg-theme-studio transition-colors duration-300">
             <iframe
               title="TWINS FASHION Kishoreganj Location Map"
               src={BRAND_INFO.mapEmbedUrl}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="w-full h-full border-0 grayscale contrast-110"
+              className="w-full h-full border-0 grayscale contrast-110 dark:invert-[0.9] dark:hue-rotate-180 dark:brightness-95 transition-[filter] duration-300"
             />
           </div>
         </section>

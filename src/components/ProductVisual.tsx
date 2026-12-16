@@ -78,7 +78,7 @@ export function ProductVisual({
     if (side === 'back') {
       return (
         <div
-          className={`relative w-full h-full bg-[#ECEAE4] flex items-center justify-center overflow-hidden ${className}`}
+          className={`relative w-full h-full bg-theme-studio-svg flex items-center justify-center overflow-hidden transition-colors duration-300 ${className}`}
         >
           <svg
             viewBox="0 0 400 400"
@@ -134,7 +134,7 @@ export function ProductVisual({
     }
 
     return (
-      <div className={`relative w-full h-full bg-[#ECEAE4] flex items-center justify-center overflow-hidden ${className}`}>
+      <div className={`relative w-full h-full bg-theme-studio-svg flex items-center justify-center overflow-hidden transition-colors duration-300 ${className}`}>
         <svg
           viewBox="0 0 400 400"
           className="w-[84%] h-[84%] drop-shadow-[0_18px_28px_rgba(0,0,0,0.16)]"
@@ -222,7 +222,7 @@ export function ProductVisual({
     if (side === 'back') {
       return (
         <div
-          className={`relative w-full h-full bg-[#ECEAE4] flex items-center justify-center overflow-hidden ${className}`}
+          className={`relative w-full h-full bg-theme-studio-svg flex items-center justify-center overflow-hidden transition-colors duration-300 ${className}`}
         >
           <svg
             viewBox="0 0 400 400"
@@ -265,7 +265,7 @@ export function ProductVisual({
     }
 
     return (
-      <div className={`relative w-full h-full bg-[#ECEAE4] flex items-center justify-center overflow-hidden ${className}`}>
+      <div className={`relative w-full h-full bg-theme-studio-svg flex items-center justify-center overflow-hidden transition-colors duration-300 ${className}`}>
         <svg
           viewBox="0 0 400 400"
           className="w-[84%] h-[84%] drop-shadow-[0_18px_28px_rgba(0,0,0,0.16)]"
@@ -303,14 +303,14 @@ export function ProductVisual({
   if (!src || imgFailed) {
     return (
       <div
-        className={`w-full h-full bg-[#ECEAE4] flex flex-col items-center justify-center p-6 text-center ${className}`}
+        className={`w-full h-full bg-theme-studio flex flex-col items-center justify-center p-6 text-center transition-colors duration-300 ${className}`}
       >
-        <Shirt className="h-10 w-10 text-[#777777] mb-3" strokeWidth={1.3} />
-        <span className="font-display text-sm font-semibold text-[#080808] tracking-wide">
+        <Shirt className="h-10 w-10 text-theme-muted mb-3" strokeWidth={1.3} />
+        <span className="font-display text-sm font-semibold text-theme-text tracking-wide">
           {title}
         </span>
         {side === 'back' && (
-          <span className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#777777]">
+          <span className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-theme-muted">
             Back view unavailable
           </span>
         )}
@@ -319,7 +319,7 @@ export function ProductVisual({
   }
 
   return (
-    <div className={`relative w-full h-full bg-[#ECEAE4] overflow-hidden ${className}`}>
+    <div className={`relative w-full h-full bg-theme-studio overflow-hidden transition-colors duration-300 ${className}`}>
       <img
         src={src}
         alt={alt}

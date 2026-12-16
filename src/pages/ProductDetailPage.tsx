@@ -30,6 +30,7 @@ export function ProductDetailPage() {
   );
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [hasSwitchedGallery, setHasSwitchedGallery] = useState(false);
   const [previewSide, setPreviewSide] = useState<PreviewSide>('front');
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [selectedSize, setSelectedSize] = useState('');
@@ -39,6 +40,7 @@ export function ProductDetailPage() {
 
   useEffect(() => {
     setActiveImageIndex(0);
+    setHasSwitchedGallery(false);
     setPreviewSide('front');
     setIsZoomOpen(false);
     setSelectedSize('');
@@ -85,20 +87,22 @@ export function ProductDetailPage() {
   };
 
   return (
-    <div className="bg-[#F5F4F1] text-[#080808]">
+    <div className="bg-theme-bg text-theme-text transition-colors duration-300">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {/* Breadcrumb */}
         <div className="mb-6 flex items-center justify-between gap-4">
           <button
             type="button"
-            onClick={() => navigateTo('shop', { category: product.category })}
-            className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase text-[#777777] hover:text-[#080808] transition-colors"
+            onClick={() =>
+              navigateTo('shop', { category: product.category, direction: 'back' })
+            }
+            className="group inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase text-theme-muted hover:text-theme-text transition-colors"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1" />
             Back to {product.category}
           </button>
 
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#777777]">
+          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-theme-muted">
             {product.category}
           </span>
         </div>
@@ -107,26 +111,32 @@ export function ProductDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Gallery */}
           <div className="lg:col-span-7 space-y-3">
-            <div className="aspect-square w-full bg-[#ECEAE4] border border-black/8 overflow-hidden relative">
+            <div className="aspect-square w-full bg-theme-studio border border-theme-border overflow-hidden relative transition-colors duration-300">
               {activeImageIndex === 0 ? (
-                <ProductFlipPreview
-                  product={product}
-                  side={previewSide}
-                  colorName={selectedColor}
-                  loading="eager"
-                  onToggleSide={() =>
-                    setPreviewSide((prev) => togglePreviewSide(prev))
-                  }
-                  onOpenZoom={(zoomSide) => {
-                    setPreviewSide(zoomSide);
-                    setIsZoomOpen(true);
-                  }}
-                />
+                <div
+                  key="flip-stage"
+                  className={`w-full h-full ${hasSwitchedGallery ? 'animate-section-fade' : ''}`}
+                >
+                  <ProductFlipPreview
+                    product={product}
+                    side={previewSide}
+                    colorName={selectedColor}
+                    loading="eager"
+                    onToggleSide={() =>
+                      setPreviewSide((prev) => togglePreviewSide(prev))
+                    }
+                    onOpenZoom={(zoomSide) => {
+                      setPreviewSide(zoomSide);
+                      setIsZoomOpen(true);
+                    }}
+                  />
+                </div>
               ) : (
-                <div className="relative w-full h-full">
+                <div key={`editorial-${activeImageIndex}`} className="relative w-full h-full animate-section-fade">
                   <button
                     type="button"
                     onClick={() => {
+                      setHasSwitchedGallery(true);
                       setActiveImageIndex(0);
                       setPreviewSide('front');
                     }}
@@ -143,7 +153,7 @@ export function ProductDetailPage() {
                     />
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute bottom-3 right-3 bg-[#080808]/85 text-white border border-white/15 px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase"
+                      className="pointer-events-none absolute bottom-3 right-3 bg-theme-overlay text-theme-text border border-theme-border px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase transition-colors duration-300"
                     >
                       CLICK FOR FRONT / BACK VIEW
                     </span>
@@ -152,7 +162,7 @@ export function ProductDetailPage() {
                     type="button"
                     onClick={() => setIsZoomOpen(true)}
                     aria-label={`Zoom editorial image of ${product.name}`}
-                    className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 bg-white/95 text-[#080808] border border-black/15 px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase hover:bg-[#080808] hover:text-white transition-colors shadow-xs"
+                    className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 bg-theme-overlay text-theme-text border border-theme-border px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300 shadow-xs"
                   >
                     <ZoomIn className="h-3.5 w-3.5" strokeWidth={2} />
                     ZOOM
@@ -165,15 +175,16 @@ export function ProductDetailPage() {
               <button
                 type="button"
                 onClick={() => {
+                  if (activeImageIndex !== 0) setHasSwitchedGallery(true);
                   setActiveImageIndex(0);
                   setPreviewSide('front');
                 }}
                 aria-label={`Show front view of ${product.name}`}
                 aria-pressed={activeImageIndex === 0 && previewSide === 'front'}
-                className={`relative aspect-square bg-[#ECEAE4] overflow-hidden border transition-colors ${
+                className={`relative aspect-square bg-theme-studio overflow-hidden border transition-colors duration-300 ${
                   activeImageIndex === 0 && previewSide === 'front'
-                    ? 'border-[#080808] ring-1 ring-[#080808]'
-                    : 'border-black/10 opacity-75 hover:opacity-100'
+                    ? 'border-theme-text ring-1 ring-theme-text'
+                    : 'border-theme-border opacity-75 hover:opacity-100'
                 }`}
               >
                 <ProductVisual
@@ -186,7 +197,7 @@ export function ProductDetailPage() {
                   loading="eager"
                   disableHoverZoom
                 />
-                <span className="pointer-events-none absolute bottom-1.5 left-1.5 bg-white/90 text-[#080808] px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.12em] uppercase">
+                <span className="pointer-events-none absolute bottom-1.5 left-1.5 bg-theme-overlay text-theme-text px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.12em] uppercase transition-colors duration-300">
                   FRONT
                 </span>
               </button>
@@ -195,15 +206,16 @@ export function ProductDetailPage() {
                 <button
                   type="button"
                   onClick={() => {
+                    if (activeImageIndex !== 0) setHasSwitchedGallery(true);
                     setActiveImageIndex(0);
                     setPreviewSide('back');
                   }}
                   aria-label={`Show back view of ${product.name}`}
                   aria-pressed={activeImageIndex === 0 && previewSide === 'back'}
-                  className={`relative aspect-square bg-[#ECEAE4] overflow-hidden border transition-colors ${
+                  className={`relative aspect-square bg-theme-studio overflow-hidden border transition-colors duration-300 ${
                     activeImageIndex === 0 && previewSide === 'back'
-                      ? 'border-[#080808] ring-1 ring-[#080808]'
-                      : 'border-black/10 opacity-75 hover:opacity-100'
+                      ? 'border-theme-text ring-1 ring-theme-text'
+                      : 'border-theme-border opacity-75 hover:opacity-100'
                   }`}
                 >
                   <ProductVisual
@@ -216,7 +228,7 @@ export function ProductDetailPage() {
                     loading="eager"
                     disableHoverZoom
                   />
-                  <span className="pointer-events-none absolute bottom-1.5 left-1.5 bg-white/90 text-[#080808] px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.12em] uppercase">
+                  <span className="pointer-events-none absolute bottom-1.5 left-1.5 bg-theme-overlay text-theme-text px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.12em] uppercase transition-colors duration-300">
                     BACK
                   </span>
                 </button>
@@ -228,13 +240,16 @@ export function ProductDetailPage() {
                   <button
                     key={`${imgSrc}-${galleryIdx}`}
                     type="button"
-                    onClick={() => setActiveImageIndex(galleryIdx)}
+                    onClick={() => {
+                      setHasSwitchedGallery(true);
+                      setActiveImageIndex(galleryIdx);
+                    }}
                     aria-label={`Show editorial image ${galleryIdx} of ${product.name}`}
                     aria-pressed={activeImageIndex === galleryIdx}
-                    className={`aspect-square bg-[#ECEAE4] overflow-hidden border transition-colors ${
+                    className={`aspect-square bg-theme-studio overflow-hidden border transition-colors duration-300 ${
                       activeImageIndex === galleryIdx
-                        ? 'border-[#080808] ring-1 ring-[#080808]'
-                        : 'border-black/10 opacity-75 hover:opacity-100'
+                        ? 'border-theme-text ring-1 ring-theme-text'
+                        : 'border-theme-border opacity-75 hover:opacity-100'
                     }`}
                   >
                     <ProductVisual
@@ -251,13 +266,13 @@ export function ProductDetailPage() {
           </div>
 
           {/* Purchase Module */}
-          <div className="lg:col-span-5 bg-white border border-black/10 p-6 sm:p-8 lg:sticky lg:top-28">
+          <div className="lg:col-span-5 bg-theme-surface border border-theme-border p-6 sm:p-8 lg:sticky lg:top-28 transition-colors duration-300">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.2em] text-[#777777]">
+                <p className="text-[11px] uppercase tracking-[0.2em] text-theme-muted">
                   TWINS FASHION · {product.category}
                 </p>
-                <h1 className="mt-2 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#080808] leading-tight">
+                <h1 className="mt-2 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-theme-text leading-tight">
                   {product.name}
                 </h1>
               </div>
@@ -266,10 +281,10 @@ export function ProductDetailPage() {
                 type="button"
                 onClick={() => toggleWishlist(product.id)}
                 aria-label={wishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
-                className={`h-10 w-10 shrink-0 flex items-center justify-center border transition-colors ${
+                className={`h-10 w-10 shrink-0 flex items-center justify-center border transition-colors duration-300 ${
                   wishlisted
-                    ? 'bg-[#080808] text-white border-[#080808]'
-                    : 'border-black/15 text-[#080808] hover:border-[#080808]'
+                    ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
+                    : 'border-theme-border-strong text-theme-text hover:border-theme-text'
                 }`}
               >
                 <Heart className={`h-4 w-4 ${wishlisted ? 'fill-current' : ''}`} />
@@ -278,16 +293,16 @@ export function ProductDetailPage() {
 
             {/* Price */}
             <div className="mt-4 flex items-baseline gap-3 font-mono tabular-nums">
-              <span className="text-2xl font-bold text-[#080808]">
+              <span className="text-2xl font-bold text-theme-text">
                 {formatBDT(product.price)}
               </span>
               {product.originalPrice && product.originalPrice > product.price && (
                 <>
-                  <span className="text-sm text-[#777777] line-through">
+                  <span className="text-sm text-theme-muted line-through">
                     {formatBDT(product.originalPrice)}
                   </span>
                   {discountPercent && (
-                    <span className="text-xs font-semibold text-[#080808]">
+                    <span className="text-xs font-semibold text-theme-text">
                       Save {discountPercent}%
                     </span>
                   )}
@@ -295,34 +310,34 @@ export function ProductDetailPage() {
               )}
             </div>
 
-            <p className="mt-5 text-sm text-neutral-600 leading-relaxed">
+            <p className="mt-5 text-sm text-theme-text-secondary leading-relaxed">
               {product.description}
             </p>
 
             {/* Fabric & Fit specs */}
-            <div className="mt-5 pt-5 border-t border-black/8 grid grid-cols-2 gap-4 text-xs">
+            <div className="mt-5 pt-5 border-t border-theme-border grid grid-cols-2 gap-4 text-xs">
               <div>
-                <span className="block uppercase tracking-[0.14em] text-[#777777]">
+                <span className="block uppercase tracking-[0.14em] text-theme-muted">
                   Fabric
                 </span>
-                <span className="mt-1 block font-medium text-[#080808]">
+                <span className="mt-1 block font-medium text-theme-text">
                   {product.fabric}
                 </span>
               </div>
               <div>
-                <span className="block uppercase tracking-[0.14em] text-[#777777]">
+                <span className="block uppercase tracking-[0.14em] text-theme-muted">
                   Fit
                 </span>
-                <span className="mt-1 block font-medium text-[#080808]">
+                <span className="mt-1 block font-medium text-theme-text">
                   {product.fit}
                 </span>
               </div>
             </div>
 
             {/* Color Selector */}
-            <div className="mt-6 pt-5 border-t border-black/8">
-              <span className="block text-xs uppercase tracking-[0.16em] text-[#777777] mb-2.5">
-                Color: <strong className="text-[#080808]">{selectedColor}</strong>
+            <div className="mt-6 pt-5 border-t border-theme-border">
+              <span className="block text-xs uppercase tracking-[0.16em] text-theme-muted mb-2.5">
+                Color: <strong className="text-theme-text">{selectedColor}</strong>
               </span>
               <div className="flex flex-wrap gap-2">
                 {product.colors.map((color) => {
@@ -336,14 +351,14 @@ export function ProductDetailPage() {
                         setActiveImageIndex(0);
                       }}
                       aria-pressed={active}
-                      className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border transition-colors ${
+                      className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border transition-colors duration-300 ${
                         active
-                          ? 'bg-[#080808] text-white border-[#080808]'
-                          : 'bg-white text-[#080808] border-black/15 hover:border-[#080808]'
+                          ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
+                          : 'bg-theme-input text-theme-text border-theme-border-strong hover:border-theme-text'
                       }`}
                     >
                       <span
-                        className="h-3.5 w-3.5 rounded-full border border-black/25"
+                        className="h-3.5 w-3.5 rounded-full border border-theme-border-strong"
                         style={{ backgroundColor: color.hex }}
                       />
                       {color.name}
@@ -357,10 +372,10 @@ export function ProductDetailPage() {
             {product.requiresSize && (
               <div className="mt-6">
                 <div className="flex items-center justify-between mb-2.5">
-                  <span className="text-xs uppercase tracking-[0.16em] text-[#777777]">
-                    Size <span className="text-red-700">*</span>
+                  <span className="text-xs uppercase tracking-[0.16em] text-theme-muted">
+                    Size <span className="text-theme-danger">*</span>
                   </span>
-                  <span className="text-xs text-[#777777]">
+                  <span className="text-xs text-theme-muted">
                     {selectedSize ? `Selected: ${selectedSize}` : 'Required'}
                   </span>
                 </div>
@@ -377,10 +392,10 @@ export function ProductDetailPage() {
                           setValidationError(null);
                         }}
                         aria-pressed={active}
-                        className={`h-11 font-mono text-xs font-semibold border transition-colors ${
+                        className={`h-11 font-mono text-xs font-semibold border transition-colors duration-300 ${
                           active
-                            ? 'bg-[#080808] text-white border-[#080808]'
-                            : 'bg-white text-[#080808] border-black/15 hover:border-[#080808]'
+                            ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
+                            : 'bg-theme-input text-theme-text border-theme-border-strong hover:border-theme-text'
                         }`}
                       >
                         {size}
@@ -393,7 +408,7 @@ export function ProductDetailPage() {
 
             {validationError && (
               <p
-                className="mt-3 p-2.5 bg-red-50 border border-red-200 text-xs font-medium text-red-700"
+                className="mt-3 p-2.5 bg-theme-danger-bg border border-theme-danger-border text-xs font-medium text-theme-danger animate-section-fade"
                 role="alert"
               >
                 {validationError}
@@ -402,15 +417,15 @@ export function ProductDetailPage() {
 
             {/* Quantity */}
             <div className="mt-6 flex items-center justify-between">
-              <span className="text-xs uppercase tracking-[0.16em] text-[#777777]">
+              <span className="text-xs uppercase tracking-[0.16em] text-theme-muted">
                 Quantity
               </span>
-              <div className="inline-flex items-center border border-black/15">
+              <div className="inline-flex items-center border border-theme-border-strong">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   aria-label="Decrease quantity"
-                  className="h-10 w-10 flex items-center justify-center hover:bg-[#F5F4F1]"
+                  className="h-10 w-10 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
@@ -421,7 +436,7 @@ export function ProductDetailPage() {
                   type="button"
                   onClick={() => setQuantity((q) => q + 1)}
                   aria-label="Increase quantity"
-                  className="h-10 w-10 flex items-center justify-center hover:bg-[#F5F4F1]"
+                  className="h-10 w-10 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -433,7 +448,7 @@ export function ProductDetailPage() {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="w-full h-12 bg-[#080808] text-white text-xs font-semibold tracking-[0.18em] uppercase flex items-center justify-center gap-2 hover:bg-neutral-800 transition-colors"
+                className="w-full h-12 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.18em] uppercase flex items-center justify-center gap-2 hover:bg-theme-accent-hover transition-colors duration-300"
               >
                 <ShoppingBag className="h-4 w-4" />
                 ADD TO CART — {formatBDT(product.price * quantity)}
@@ -442,7 +457,7 @@ export function ProductDetailPage() {
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="w-full h-12 border border-[#080808] bg-white text-[#080808] text-xs font-semibold tracking-[0.18em] uppercase hover:bg-[#080808] hover:text-white transition-colors"
+                className="w-full h-12 border border-theme-text bg-theme-input text-theme-text text-xs font-semibold tracking-[0.18em] uppercase hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300"
               >
                 BUY NOW (WHATSAPP ORDER)
               </button>
@@ -451,12 +466,12 @@ export function ProductDetailPage() {
         </div>
 
         {/* Related Products */}
-        <section className="mt-20 pt-12 border-t border-black/10">
+        <section className="mt-20 pt-12 border-t border-theme-border">
           <div className="mb-8">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-[#777777]">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-theme-muted">
               Complete The Look
             </p>
-            <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold uppercase text-[#080808]">
+            <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold uppercase text-theme-text">
               Related Products
             </h2>
           </div>
