@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Minus, Plus, ShoppingBag, X } from 'lucide-react';
+import { PreviewSide } from '../types';
 import { useStore } from '../context/StoreContext';
-import { formatBDT } from '../utils/storeLogic';
-import { ProductVisual } from './ProductVisual';
+import { formatBDT, togglePreviewSide } from '../utils/storeLogic';
+import { ProductFlipPreview } from './ProductFlipPreview';
+import { ProductZoomModal } from './ProductZoomModal';
 
 export function QuickViewModal() {
   const { quickViewProduct, closeQuickView, addToCart, navigateTo, setIsCartOpen } = useStore();
+  const [previewSide, setPreviewSide] = useState<PreviewSide>('front');
+  const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [selectedSize, setSelectedSize] = useState('');
   const [selectedColor, setSelectedColor] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -13,6 +17,8 @@ export function QuickViewModal() {
 
   useEffect(() => {
     if (quickViewProduct) {
+      setPreviewSide('front');
+      setIsZoomOpen(false);
       setSelectedSize('');
       setSelectedColor(quickViewProduct.colors[0]?.name || 'Standard');
       setQuantity(1);
@@ -21,13 +27,13 @@ export function QuickViewModal() {
   }, [quickViewProduct]);
 
   useEffect(() => {
-    if (!quickViewProduct) return;
+    if (!quickViewProduct || isZoomOpen) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeQuickView();
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [quickViewProduct, closeQuickView]);
+  }, [quickViewProduct, isZoomOpen, closeQuickView]);
 
   if (!quickViewProduct) return null;
 
@@ -64,11 +70,18 @@ export function QuickViewModal() {
 
         <div className="grid grid-cols-1 md:grid-cols-2">
           <div className="aspect-square bg-[#ECEAE4]">
-            <ProductVisual
-              src={quickViewProduct.image}
-              alt={quickViewProduct.name}
-              title={quickViewProduct.name}
-              variant={quickViewProduct.visualVariant}
+            <ProductFlipPreview
+              product={quickViewProduct}
+              side={previewSide}
+              colorName={selectedColor}
+              loading="eager"
+              onToggleSide={() =>
+                setPreviewSide((prev) => togglePreviewSide(prev))
+              }
+              onOpenZoom={(zoomSide) => {
+                setPreviewSide(zoomSide);
+                setIsZoomOpen(true);
+              }}
             />
           </div>
 
@@ -220,6 +233,15 @@ export function QuickViewModal() {
           </div>
         </div>
       </div>
+
+      <ProductZoomModal
+        isOpen={isZoomOpen}
+        product={quickViewProduct}
+        side={previewSide}
+        colorName={selectedColor}
+        onChangeSide={(nextSide) => setPreviewSide(nextSide)}
+        onClose={() => setIsZoomOpen(false)}
+      />
     </div>
   );
 }

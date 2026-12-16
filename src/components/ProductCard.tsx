@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Eye, Heart, ShoppingBag } from 'lucide-react';
 import { Product } from '../types';
-import { formatBDT } from '../utils/storeLogic';
+import { formatBDT, getProductSideImage } from '../utils/storeLogic';
 import { useStore } from '../context/StoreContext';
 import { ProductVisual } from './ProductVisual';
 
@@ -12,7 +12,14 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const { navigateTo, openQuickView, addToCart, toggleWishlist, isWishlisted } = useStore();
   const [selectedSize, setSelectedSize] = useState<string>('');
+  const [selectedColor, setSelectedColor] = useState<string>(
+    product.colors[0]?.name || 'Standard'
+  );
   const [sizePrompt, setSizePrompt] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSelectedColor(product.colors[0]?.name || 'Standard');
+  }, [product]);
 
   const wishlisted = isWishlisted(product.id);
   const discountPercent =
@@ -20,13 +27,15 @@ export function ProductCard({ product }: ProductCardProps) {
       ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
       : null;
 
+  const displayedImage =
+    getProductSideImage(product, 'front', selectedColor) || product.image;
+
   const handleQuickAdd = () => {
     if (product.requiresSize && !selectedSize) {
       setSizePrompt('Select a size');
       return;
     }
-    const defaultColor = product.colors[0]?.name || 'Standard';
-    const result = addToCart(product, selectedSize, defaultColor, 1);
+    const result = addToCart(product, selectedSize, selectedColor, 1);
     if (!result.ok && result.error) {
       setSizePrompt('Select a size');
     } else {
@@ -45,10 +54,12 @@ export function ProductCard({ product }: ProductCardProps) {
           aria-label={`View details for ${product.name}`}
         >
           <ProductVisual
-            src={product.image}
-            alt={product.name}
+            src={displayedImage}
+            alt={`${product.name} — ${selectedColor}`}
             title={product.name}
             variant={product.visualVariant}
+            colorName={selectedColor}
+            loading="lazy"
           />
         </button>
 
@@ -90,7 +101,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <div>
           <div className="flex items-center justify-between gap-2 h-4 text-[11px] uppercase tracking-[0.12em] text-[#777777]">
             <span className="whitespace-nowrap shrink-0">{product.category}</span>
-            <span className="truncate text-right">{product.colors[0]?.name}</span>
+            <span className="truncate text-right">{selectedColor}</span>
           </div>
 
           <h3 className="mt-1.5 font-display text-[15px] sm:text-base font-semibold text-[#080808] leading-snug line-clamp-1">
@@ -103,14 +114,44 @@ export function ProductCard({ product }: ProductCardProps) {
             </button>
           </h3>
 
-          <div className="mt-2 flex items-baseline gap-2.5 font-mono tabular-nums">
-            <span className="text-[15px] font-medium text-[#080808]">
-              {formatBDT(product.price)}
-            </span>
-            {product.originalPrice && product.originalPrice > product.price && (
-              <span className="text-xs text-[#777777] line-through">
-                {formatBDT(product.originalPrice)}
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <div className="flex items-baseline gap-2.5 font-mono tabular-nums">
+              <span className="text-[15px] font-medium text-[#080808]">
+                {formatBDT(product.price)}
               </span>
+              {product.originalPrice && product.originalPrice > product.price && (
+                <span className="text-xs text-[#777777] line-through">
+                  {formatBDT(product.originalPrice)}
+                </span>
+              )}
+            </div>
+
+            {product.colors.length > 1 && (
+              <div
+                className="flex items-center gap-1.5"
+                role="group"
+                aria-label={`Select color for ${product.name}`}
+              >
+                {product.colors.map((color) => {
+                  const active = selectedColor === color.name;
+                  return (
+                    <button
+                      key={color.name}
+                      type="button"
+                      onClick={() => setSelectedColor(color.name)}
+                      title={color.name}
+                      aria-label={`Select color ${color.name} for ${product.name}`}
+                      aria-pressed={active}
+                      className={`h-4 w-4 rounded-full border transition-transform ${
+                        active
+                          ? 'border-[#080808] ring-1 ring-[#080808] ring-offset-1 scale-110'
+                          : 'border-black/25 hover:scale-110'
+                      }`}
+                      style={{ backgroundColor: color.hex }}
+                    />
+                  );
+                })}
+              </div>
             )}
           </div>
         </div>

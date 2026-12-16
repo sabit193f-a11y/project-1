@@ -6,13 +6,19 @@ export type ProductCategory =
 
 export type FilterCategory = 'All' | ProductCategory;
 
+export type PriceRangeFilter = 'all' | 'under-1500' | '1500-2500' | 'over-2500';
+
 export type SortOption = 'featured' | 'newest' | 'price-asc' | 'price-desc';
 
 export type VisualVariant = 'photo' | 'graphic-tee' | 'studio-overshirt' | 'studio-polo';
 
+export type PreviewSide = 'front' | 'back';
+
 export interface ProductColor {
   name: string;
   hex: string;
+  image?: string;
+  backImage?: string;
 }
 
 export interface Product {
@@ -30,6 +36,7 @@ export interface Product {
   requiresSize: boolean;
   colors: ProductColor[];
   image: string;
+  backImage?: string;
   gallery: string[];
   visualVariant?: VisualVariant;
   featured: boolean;
@@ -77,6 +84,7 @@ export type AppPage =
   | 'shop'
   | 'collections'
   | 'product'
+  | 'wishlist'
   | 'about'
   | 'contact'
   | 'checkout';

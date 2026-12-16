@@ -74,6 +74,15 @@ export function Footer() {
               <li>
                 <button
                   type="button"
+                  onClick={() => navigateTo('wishlist')}
+                  className="text-neutral-300 hover:text-white transition-colors"
+                >
+                  Wishlist
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   onClick={() => navigateTo('about')}
                   className="text-neutral-300 hover:text-white transition-colors"
                 >

@@ -8,6 +8,7 @@ import { HomePage } from './pages/HomePage';
 import { ShopPage } from './pages/ShopPage';
 import { CollectionsPage } from './pages/CollectionsPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
+import { WishlistPage } from './pages/WishlistPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
@@ -23,6 +24,8 @@ function StorefrontShell() {
         return <CollectionsPage />;
       case 'product':
         return <ProductDetailPage />;
+      case 'wishlist':
+        return <WishlistPage />;
       case 'checkout':
         return <CheckoutPage />;
       case 'about':

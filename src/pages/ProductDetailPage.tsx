@@ -1,10 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Heart, Minus, Plus, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, Heart, Minus, Plus, ShoppingBag, ZoomIn } from 'lucide-react';
 import { PRODUCTS } from '../data/products';
+import { PreviewSide } from '../types';
 import { useStore } from '../context/StoreContext';
-import { formatBDT } from '../utils/storeLogic';
+import {
+  formatBDT,
+  getProductSideImage,
+  hasProductBackView,
+  togglePreviewSide,
+} from '../utils/storeLogic';
 import { ProductCard } from '../components/ProductCard';
+import { ProductFlipPreview } from '../components/ProductFlipPreview';
 import { ProductVisual } from '../components/ProductVisual';
+import { ProductZoomModal } from '../components/ProductZoomModal';
 
 export function ProductDetailPage() {
   const {
@@ -22,6 +30,8 @@ export function ProductDetailPage() {
   );
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [previewSide, setPreviewSide] = useState<PreviewSide>('front');
+  const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [selectedSize, setSelectedSize] = useState('');
   const [selectedColor, setSelectedColor] = useState(product.colors[0]?.name || 'Standard');
   const [quantity, setQuantity] = useState(1);
@@ -29,6 +39,8 @@ export function ProductDetailPage() {
 
   useEffect(() => {
     setActiveImageIndex(0);
+    setPreviewSide('front');
+    setIsZoomOpen(false);
     setSelectedSize('');
     setSelectedColor(product.colors[0]?.name || 'Standard');
     setQuantity(1);
@@ -42,7 +54,11 @@ export function ProductDetailPage() {
   }, [product]);
 
   const wishlisted = isWishlisted(product.id);
-  const gallery = product.gallery.length > 0 ? product.gallery : [product.image];
+  const backAvailable = hasProductBackView(product, selectedColor);
+  const frontSrc = getProductSideImage(product, 'front', selectedColor) || product.image;
+  const backSrc = getProductSideImage(product, 'back', selectedColor);
+  const extraEditorialShots = product.gallery.slice(1);
+  const gallery = product.gallery.length > 0 ? product.gallery : [frontSrc];
   const discountPercent =
     product.originalPrice && product.originalPrice > product.price
       ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
@@ -91,39 +107,147 @@ export function ProductDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Gallery */}
           <div className="lg:col-span-7 space-y-3">
-            <div className="aspect-square w-full bg-[#ECEAE4] border border-black/8 overflow-hidden">
-              <ProductVisual
-                src={gallery[activeImageIndex] || product.image}
-                alt={`${product.name} view ${activeImageIndex + 1}`}
-                title={product.name}
-                variant={activeImageIndex === 0 ? product.visualVariant : 'photo'}
-              />
+            <div className="aspect-square w-full bg-[#ECEAE4] border border-black/8 overflow-hidden relative">
+              {activeImageIndex === 0 ? (
+                <ProductFlipPreview
+                  product={product}
+                  side={previewSide}
+                  colorName={selectedColor}
+                  loading="eager"
+                  onToggleSide={() =>
+                    setPreviewSide((prev) => togglePreviewSide(prev))
+                  }
+                  onOpenZoom={(zoomSide) => {
+                    setPreviewSide(zoomSide);
+                    setIsZoomOpen(true);
+                  }}
+                />
+              ) : (
+                <div className="relative w-full h-full">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveImageIndex(0);
+                      setPreviewSide('front');
+                    }}
+                    aria-label={`Return to interactive front and back preview for ${product.name}`}
+                    className="relative block w-full h-full cursor-pointer text-left"
+                  >
+                    <ProductVisual
+                      src={gallery[activeImageIndex] || frontSrc}
+                      alt={`${product.name} editorial look ${activeImageIndex}`}
+                      title={product.name}
+                      variant="photo"
+                      loading="eager"
+                      disableHoverZoom
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-3 right-3 bg-[#080808]/85 text-white border border-white/15 px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase"
+                    >
+                      CLICK FOR FRONT / BACK VIEW
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsZoomOpen(true)}
+                    aria-label={`Zoom editorial image of ${product.name}`}
+                    className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 bg-white/95 text-[#080808] border border-black/15 px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase hover:bg-[#080808] hover:text-white transition-colors shadow-xs"
+                  >
+                    <ZoomIn className="h-3.5 w-3.5" strokeWidth={2} />
+                    ZOOM
+                  </button>
+                </div>
+              )}
             </div>
 
-            {gallery.length > 1 && (
-              <div className="grid grid-cols-4 gap-3">
-                {gallery.map((imgSrc, idx) => (
+            <div className="grid grid-cols-4 gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveImageIndex(0);
+                  setPreviewSide('front');
+                }}
+                aria-label={`Show front view of ${product.name}`}
+                aria-pressed={activeImageIndex === 0 && previewSide === 'front'}
+                className={`relative aspect-square bg-[#ECEAE4] overflow-hidden border transition-colors ${
+                  activeImageIndex === 0 && previewSide === 'front'
+                    ? 'border-[#080808] ring-1 ring-[#080808]'
+                    : 'border-black/10 opacity-75 hover:opacity-100'
+                }`}
+              >
+                <ProductVisual
+                  src={frontSrc}
+                  alt={`${product.name} front thumbnail`}
+                  title={product.name}
+                  variant={product.visualVariant}
+                  side="front"
+                  colorName={selectedColor}
+                  loading="eager"
+                  disableHoverZoom
+                />
+                <span className="pointer-events-none absolute bottom-1.5 left-1.5 bg-white/90 text-[#080808] px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.12em] uppercase">
+                  FRONT
+                </span>
+              </button>
+
+              {backAvailable && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveImageIndex(0);
+                    setPreviewSide('back');
+                  }}
+                  aria-label={`Show back view of ${product.name}`}
+                  aria-pressed={activeImageIndex === 0 && previewSide === 'back'}
+                  className={`relative aspect-square bg-[#ECEAE4] overflow-hidden border transition-colors ${
+                    activeImageIndex === 0 && previewSide === 'back'
+                      ? 'border-[#080808] ring-1 ring-[#080808]'
+                      : 'border-black/10 opacity-75 hover:opacity-100'
+                  }`}
+                >
+                  <ProductVisual
+                    src={backSrc || ''}
+                    alt={`${product.name} back thumbnail`}
+                    title={product.name}
+                    variant={product.visualVariant}
+                    side="back"
+                    colorName={selectedColor}
+                    loading="eager"
+                    disableHoverZoom
+                  />
+                  <span className="pointer-events-none absolute bottom-1.5 left-1.5 bg-white/90 text-[#080808] px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.12em] uppercase">
+                    BACK
+                  </span>
+                </button>
+              )}
+
+              {extraEditorialShots.map((imgSrc, idx) => {
+                const galleryIdx = idx + 1;
+                return (
                   <button
-                    key={`${imgSrc}-${idx}`}
+                    key={`${imgSrc}-${galleryIdx}`}
                     type="button"
-                    onClick={() => setActiveImageIndex(idx)}
-                    aria-label={`Show image ${idx + 1} of ${product.name}`}
+                    onClick={() => setActiveImageIndex(galleryIdx)}
+                    aria-label={`Show editorial image ${galleryIdx} of ${product.name}`}
+                    aria-pressed={activeImageIndex === galleryIdx}
                     className={`aspect-square bg-[#ECEAE4] overflow-hidden border transition-colors ${
-                      activeImageIndex === idx
+                      activeImageIndex === galleryIdx
                         ? 'border-[#080808] ring-1 ring-[#080808]'
                         : 'border-black/10 opacity-75 hover:opacity-100'
                     }`}
                   >
                     <ProductVisual
                       src={imgSrc}
-                      alt={`${product.name} thumbnail ${idx + 1}`}
+                      alt={`${product.name} thumbnail ${galleryIdx + 1}`}
                       title={product.name}
-                      variant={idx === 0 ? product.visualVariant : 'photo'}
+                      variant="photo"
+                      disableHoverZoom
                     />
                   </button>
-                ))}
-              </div>
-            )}
+                );
+              })}
+            </div>
           </div>
 
           {/* Purchase Module */}
@@ -207,7 +331,10 @@ export function ProductDetailPage() {
                     <button
                       key={color.name}
                       type="button"
-                      onClick={() => setSelectedColor(color.name)}
+                      onClick={() => {
+                        setSelectedColor(color.name);
+                        setActiveImageIndex(0);
+                      }}
                       aria-pressed={active}
                       className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border transition-colors ${
                         active
@@ -341,6 +468,24 @@ export function ProductDetailPage() {
           </div>
         </section>
       </div>
+
+      <ProductZoomModal
+        isOpen={isZoomOpen}
+        product={product}
+        side={previewSide}
+        colorName={selectedColor}
+        customPhotoSrc={activeImageIndex > 0 ? gallery[activeImageIndex] : null}
+        customAlt={
+          activeImageIndex > 0
+            ? `${product.name} editorial look ${activeImageIndex}`
+            : undefined
+        }
+        onChangeSide={(nextSide) => {
+          setActiveImageIndex(0);
+          setPreviewSide(nextSide);
+        }}
+        onClose={() => setIsZoomOpen(false)}
+      />
     </div>
   );
 }

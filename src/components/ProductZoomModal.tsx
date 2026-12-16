@@ -1,0 +1,357 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Minus, Plus, RotateCcw, X } from 'lucide-react';
+import { PreviewSide, Product } from '../types';
+import { getProductSideImage, hasProductBackView } from '../utils/storeLogic';
+import { ProductVisual } from './ProductVisual';
+
+interface ProductZoomModalProps {
+  isOpen: boolean;
+  product: Product;
+  side: PreviewSide;
+  colorName?: string;
+  customPhotoSrc?: string | null;
+  customAlt?: string;
+  onChangeSide: (side: PreviewSide) => void;
+  onClose: () => void;
+}
+
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 3.2;
+
+export function ProductZoomModal({
+  isOpen,
+  product,
+  side,
+  colorName,
+  customPhotoSrc,
+  customAlt,
+  onChangeSide,
+  onClose,
+}: ProductZoomModalProps) {
+  const [scale, setScale] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const pointerStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const movedRef = useRef(false);
+  const pinchRef = useRef<{ startDist: number; startScale: number } | null>(null);
+
+  const resetTransform = useCallback(() => {
+    setScale(1);
+    setPan({ x: 0, y: 0 });
+    setIsDragging(false);
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      resetTransform();
+    }
+  }, [isOpen, customPhotoSrc, resetTransform]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [isOpen, onClose]);
+
+  const clampPan = useCallback((nextX: number, nextY: number, currentScale: number) => {
+    if (currentScale <= 1) return { x: 0, y: 0 };
+    const stage = stageRef.current;
+    const maxOffsetX = stage ? (stage.clientWidth * (currentScale - 1)) / 2 + 40 : 260;
+    const maxOffsetY = stage ? (stage.clientHeight * (currentScale - 1)) / 2 + 40 : 260;
+    return {
+      x: Math.max(-maxOffsetX, Math.min(maxOffsetX, nextX)),
+      y: Math.max(-maxOffsetY, Math.min(maxOffsetY, nextY)),
+    };
+  }, []);
+
+  const applyZoom = useCallback(
+    (nextScale: number) => {
+      const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number(nextScale.toFixed(2))));
+      setScale(clamped);
+      if (clamped <= 1) {
+        setPan({ x: 0, y: 0 });
+      } else {
+        setPan((prev) => clampPan(prev.x, prev.y, clamped));
+      }
+    },
+    [clampPan]
+  );
+
+  if (!isOpen) return null;
+
+  const isEditorialCustom = Boolean(customPhotoSrc);
+  const backAvailable = !isEditorialCustom && hasProductBackView(product, colorName);
+  const activeSrc =
+    customPhotoSrc ||
+    getProductSideImage(product, side, colorName) ||
+    product.image;
+
+  const handleStageClick = () => {
+    if (movedRef.current) {
+      movedRef.current = false;
+      return;
+    }
+    if (scale < 1.8) {
+      applyZoom(2.2);
+    } else if (scale < 2.9) {
+      applyZoom(3.2);
+    } else {
+      resetTransform();
+    }
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
+    movedRef.current = false;
+    if (scale <= 1) return;
+    setIsDragging(true);
+    pointerStartRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      panX: pan.x,
+      panY: pan.y,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointerStartRef.current || e.pointerType === 'touch') return;
+    const dx = e.clientX - pointerStartRef.current.x;
+    const dy = e.clientY - pointerStartRef.current.y;
+    if (Math.hypot(dx, dy) > 5) {
+      movedRef.current = true;
+    }
+    setPan(
+      clampPan(
+        pointerStartRef.current.panX + dx,
+        pointerStartRef.current.panY + dy,
+        scale
+      )
+    );
+  };
+
+  const handlePointerUp = () => {
+    pointerStartRef.current = null;
+    setIsDragging(false);
+  };
+
+  const getTouchDistance = (touches: React.TouchList) => {
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.hypot(dx, dy);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    movedRef.current = false;
+    if (e.touches.length === 2) {
+      pinchRef.current = {
+        startDist: getTouchDistance(e.touches),
+        startScale: scale,
+      };
+      pointerStartRef.current = null;
+    } else if (e.touches.length === 1 && scale > 1) {
+      pointerStartRef.current = {
+        x: e.touches[0].clientX,
+        y: e.touches[0].clientY,
+        panX: pan.x,
+        panY: pan.y,
+      };
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 2 && pinchRef.current) {
+      e.preventDefault();
+      movedRef.current = true;
+      const dist = getTouchDistance(e.touches);
+      const ratio = dist / (pinchRef.current.startDist || 1);
+      applyZoom(pinchRef.current.startScale * ratio);
+    } else if (e.touches.length === 1 && pointerStartRef.current && scale > 1) {
+      const dx = e.touches[0].clientX - pointerStartRef.current.x;
+      const dy = e.touches[0].clientY - pointerStartRef.current.y;
+      if (Math.hypot(dx, dy) > 5) {
+        movedRef.current = true;
+      }
+      setPan(
+        clampPan(
+          pointerStartRef.current.panX + dx,
+          pointerStartRef.current.panY + dy,
+          scale
+        )
+      );
+    }
+  };
+
+  const handleTouchEnd = () => {
+    pinchRef.current = null;
+    pointerStartRef.current = null;
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] bg-[#080808]/95 text-white flex flex-col select-none animate-fade-up"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Zoom preview for ${product.name}`}
+    >
+      {/* Top Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-white/10 bg-[#080808]">
+        <div className="min-w-0">
+          <p className="font-display text-sm sm:text-base font-bold tracking-wide truncate">
+            {product.name}
+          </p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-400">
+            {colorName ? `${colorName} · ` : ''}
+            {isEditorialCustom ? 'Editorial Detail' : side === 'front' ? 'Front View' : 'Back View'}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Front / Back Switcher */}
+          {backAvailable && (
+            <div className="inline-flex border border-white/20">
+              <button
+                type="button"
+                onClick={() => onChangeSide('front')}
+                aria-pressed={side === 'front'}
+                className={`h-9 px-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors ${
+                  side === 'front'
+                    ? 'bg-white text-[#080808] font-semibold'
+                    : 'text-neutral-300 hover:text-white'
+                }`}
+              >
+                Front
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeSide('back')}
+                aria-pressed={side === 'back'}
+                className={`h-9 px-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors ${
+                  side === 'back'
+                    ? 'bg-white text-[#080808] font-semibold'
+                    : 'text-neutral-300 hover:text-white'
+                }`}
+              >
+                Back
+              </button>
+            </div>
+          )}
+
+          {/* Zoom Level Controls */}
+          <div className="inline-flex items-center border border-white/20">
+            <button
+              type="button"
+              onClick={() => applyZoom(scale - 0.6)}
+              disabled={scale <= MIN_ZOOM}
+              aria-label="Zoom out"
+              className="h-9 w-9 flex items-center justify-center text-white hover:bg-white/10 disabled:opacity-35 transition-colors"
+            >
+              <Minus className="h-4 w-4" />
+            </button>
+            <span
+              data-testid="zoom-level-readout"
+              className="w-12 text-center font-mono text-xs tabular-nums text-neutral-200"
+            >
+              {Math.round(scale * 100)}%
+            </span>
+            <button
+              type="button"
+              onClick={() => applyZoom(scale + 0.6)}
+              disabled={scale >= MAX_ZOOM}
+              aria-label="Zoom in"
+              className="h-9 w-9 flex items-center justify-center text-white hover:bg-white/10 disabled:opacity-35 transition-colors"
+            >
+              <Plus className="h-4 w-4" />
+            </button>
+            {scale > 1 && (
+              <button
+                type="button"
+                onClick={resetTransform}
+                aria-label="Reset zoom"
+                className="h-9 px-2.5 border-l border-white/20 flex items-center justify-center text-neutral-300 hover:text-white hover:bg-white/10 transition-colors"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close zoom preview"
+            className="h-9 px-3 border border-white/25 bg-white text-[#080808] hover:bg-neutral-200 transition-colors inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em]"
+          >
+            <X className="h-4 w-4" />
+            <span className="hidden sm:inline">Close</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main Zoomable Stage */}
+      <div
+        className="flex-1 flex items-center justify-center p-4 sm:p-8 overflow-hidden"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
+        <div
+          ref={stageRef}
+          onClick={handleStageClick}
+          onWheel={(e) => {
+            e.preventDefault();
+            applyZoom(scale + (e.deltaY < 0 ? 0.35 : -0.35));
+          }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          data-zoom-scale={scale}
+          className={`relative aspect-square w-full max-w-[min(86vw,70vh)] bg-[#ECEAE4] overflow-hidden border border-white/15 shadow-2xl touch-none ${
+            scale > 1
+              ? isDragging
+                ? 'cursor-grabbing'
+                : 'cursor-grab'
+              : 'cursor-zoom-in'
+          }`}
+        >
+          <div
+            className="w-full h-full origin-center transition-transform duration-150 ease-out"
+            style={{
+              transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
+              transitionDuration: isDragging ? '0ms' : '180ms',
+            }}
+          >
+            <ProductVisual
+              src={activeSrc}
+              alt={customAlt || `${product.name} — ${side === 'front' ? 'Front' : 'Back'} Zoom`}
+              title={product.name}
+              variant={isEditorialCustom ? 'photo' : product.visualVariant}
+              side={isEditorialCustom ? 'front' : side}
+              colorName={colorName}
+              loading="eager"
+              disableHoverZoom
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Gesture Hint */}
+      <div className="px-4 py-3 text-center border-t border-white/10 bg-[#080808]">
+        <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-neutral-400">
+          Click or pinch to zoom · Drag to pan when zoomed · Press ESC to close
+        </p>
+      </div>
+    </div>
+  );
+}

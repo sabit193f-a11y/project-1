@@ -3,12 +3,18 @@ import assert from 'node:assert/strict';
 import { PRODUCTS } from '../data/products';
 import {
   addToCartState,
+  buildShopQueryString,
   buildWhatsAppOrderMessage,
   buildWhatsAppOrderUrl,
   calculateCartTotals,
   filterAndSortProducts,
   formatBDT,
+  getPreviewHintLabel,
+  getProductSideImage,
+  hasProductBackView,
+  parseShopQueryParams,
   removeCartItem,
+  togglePreviewSide,
   updateCartItemQuantity,
   validateCheckoutForm,
 } from './storeLogic';
@@ -132,3 +138,69 @@ test('buildWhatsAppOrderMessage and URL encode full itemized receipt', () => {
   const url = buildWhatsAppOrderUrl('8801350884245', message);
   assert.ok(url.startsWith('https://wa.me/8801350884245?text='));
 });
+
+test('2D product flip helpers toggle front/back and verify authentic back views across catalog', () => {
+  assert.equal(togglePreviewSide('front'), 'back');
+  assert.equal(togglePreviewSide('back'), 'front');
+  assert.equal(getPreviewHintLabel('front'), 'CLICK TO VIEW BACK');
+  assert.equal(getPreviewHintLabel('back'), 'CLICK TO VIEW FRONT');
+
+  for (const product of PRODUCTS) {
+    assert.ok(
+      hasProductBackView(product),
+      `Expected ${product.id} (${product.name}) to provide a dedicated back view`
+    );
+    assert.ok(
+      getProductSideImage(product, 'front'),
+      `Expected ${product.id} to have a front image`
+    );
+  }
+
+  const missingBackProduct = {
+    ...PRODUCTS[0],
+    colors: [{ name: 'Black', hex: '#000000' }],
+    visualVariant: 'photo' as const,
+    backImage: undefined,
+  };
+  assert.equal(hasProductBackView(missingBackProduct), false);
+  assert.equal(getProductSideImage(missingBackProduct, 'back'), null);
+});
+
+test('color switching resolves distinct front/back images and persists shop filters in URL query params', () => {
+  const hoodie = PRODUCTS.find((p) => p.id === 'tf-006')!;
+  const blackFront = getProductSideImage(hoodie, 'front', 'Charcoal Black');
+  const greyFront = getProductSideImage(hoodie, 'front', 'Ash Grey');
+  const greyBack = getProductSideImage(hoodie, 'back', 'Ash Grey');
+  assert.notEqual(blackFront, greyFront);
+  assert.notEqual(greyFront, greyBack);
+  assert.ok(greyFront?.endsWith('.webp'));
+  assert.ok(greyBack?.endsWith('.webp'));
+
+  const query = buildShopQueryString({
+    category: 'T-Shirts',
+    searchQuery: 'oversized',
+    priceRange: 'under-1500',
+    sortBy: 'price-asc',
+  });
+  assert.equal(
+    query,
+    '?category=T-Shirts&q=oversized&price=under-1500&sort=price-asc'
+  );
+
+  const parsed = parseShopQueryParams(query);
+  assert.deepEqual(parsed, {
+    category: 'T-Shirts',
+    searchQuery: 'oversized',
+    priceRange: 'under-1500',
+    sortBy: 'price-asc',
+  });
+
+  const fallback = parseShopQueryParams('?category=Bogus&price=bad&sort=none');
+  assert.deepEqual(fallback, {
+    category: 'All',
+    searchQuery: '',
+    priceRange: 'all',
+    sortBy: 'featured',
+  });
+});
+

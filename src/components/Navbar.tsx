@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Menu, Search, ShoppingBag, X } from 'lucide-react';
+import { Heart, Menu, Search, ShoppingBag, X } from 'lucide-react';
 import { BRAND_INFO } from '../data/brand';
 import { useStore } from '../context/StoreContext';
 import { AppPage } from '../types';
@@ -18,6 +18,7 @@ export function Navbar() {
     page,
     navigateTo,
     cartTotals,
+    wishlist,
     setIsCartOpen,
     setIsSearchOpen,
     isMobileMenuOpen,
@@ -47,8 +48,8 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Main 3-Zone Navigation Bar */}
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 md:gap-8 px-4 sm:px-6 lg:px-8 h-14 sm:h-16">
+        {/* Main 3-Zone Navigation Bar — calibrated cleanly across 768px tablet & desktop */}
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 md:gap-4 lg:gap-8 px-4 sm:px-6 lg:px-8 h-14 sm:h-16">
           {/* Zone 1: Brand Mark */}
           <button
             type="button"
@@ -62,7 +63,7 @@ export function Navbar() {
           {/* Zone 2: Primary Nav Links */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden md:flex items-center gap-7 lg:gap-9"
+            className="hidden md:flex items-center md:gap-3.5 lg:gap-7 xl:gap-9 min-w-0"
           >
             {NAV_ITEMS.map((item) => {
               const isActive =
@@ -73,9 +74,9 @@ export function Navbar() {
                   key={item.page}
                   type="button"
                   onClick={() =>
-                    navigateTo(item.page, item.page === 'shop' ? { category: 'All' } : undefined)
+                    navigateTo(item.page, item.page === 'shop' ? { category: 'All', searchQuery: '', priceRange: 'all', sortBy: 'featured' } : undefined)
                   }
-                  className={`relative py-1 text-xs font-medium tracking-[0.2em] uppercase whitespace-nowrap shrink-0 transition-colors duration-200 ${
+                  className={`relative py-1 md:text-[11px] lg:text-xs font-medium md:tracking-[0.11em] lg:tracking-[0.2em] uppercase whitespace-nowrap shrink-0 transition-colors duration-200 ${
                     isActive
                       ? 'text-white'
                       : 'text-neutral-400 hover:text-white'
@@ -94,26 +95,49 @@ export function Navbar() {
           </nav>
 
           {/* Zone 3: Right Utility Icons */}
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search products"
-              className="flex h-10 w-10 items-center justify-center text-neutral-300 hover:text-white transition-colors"
+              className="flex h-9 w-9 lg:h-10 lg:w-10 items-center justify-center text-neutral-300 hover:text-white transition-colors"
             >
-              <Search className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              <Search className="h-[17px] w-[17px] lg:h-[18px] lg:w-[18px]" strokeWidth={1.75} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigateTo('wishlist')}
+              aria-label={`Open wishlist, ${wishlist.length} saved items`}
+              aria-current={page === 'wishlist' ? 'page' : undefined}
+              className={`relative flex h-9 lg:h-10 px-1.5 lg:px-2 items-center justify-center gap-1 transition-colors ${
+                page === 'wishlist' ? 'text-white' : 'text-neutral-200 hover:text-white'
+              }`}
+            >
+              <Heart
+                className={`h-[17px] w-[17px] lg:h-[18px] lg:w-[18px] ${
+                  page === 'wishlist' || wishlist.length > 0 ? 'fill-current' : ''
+                }`}
+                strokeWidth={1.75}
+              />
+              <span
+                data-testid="wishlist-badge-count"
+                className="font-mono text-[10px] lg:text-[11px] tabular-nums bg-white/15 text-white font-semibold min-w-[17px] h-[17px] px-1 flex items-center justify-center"
+              >
+                {wishlist.length}
+              </span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
               aria-label={`Open shopping bag, ${cartTotals.itemCount} items`}
-              className="relative flex h-10 px-2.5 items-center justify-center gap-1.5 text-neutral-200 hover:text-white transition-colors"
+              className="relative flex h-9 lg:h-10 px-1.5 lg:px-2.5 items-center justify-center gap-1 lg:gap-1.5 text-neutral-200 hover:text-white transition-colors"
             >
-              <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              <ShoppingBag className="h-[17px] w-[17px] lg:h-[18px] lg:w-[18px]" strokeWidth={1.75} />
               <span
                 data-testid="cart-badge-count"
-                className="font-mono text-[11px] tabular-nums bg-white text-[#080808] font-semibold min-w-[18px] h-[18px] px-1 flex items-center justify-center"
+                className="font-mono text-[10px] lg:text-[11px] tabular-nums bg-white text-[#080808] font-semibold min-w-[17px] h-[17px] lg:min-w-[18px] lg:h-[18px] px-1 flex items-center justify-center"
               >
                 {cartTotals.itemCount}
               </span>
@@ -124,7 +148,7 @@ export function Navbar() {
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Open mobile navigation menu"
               aria-expanded={isMobileMenuOpen}
-              className="flex md:hidden h-10 w-10 items-center justify-center text-neutral-200 hover:text-white transition-colors"
+              className="flex md:hidden h-9 w-9 items-center justify-center text-neutral-200 hover:text-white transition-colors"
             >
               <Menu className="h-5 w-5" strokeWidth={1.75} />
             </button>
@@ -166,7 +190,7 @@ export function Navbar() {
                       key={item.page}
                       type="button"
                       onClick={() =>
-                        navigateTo(item.page, item.page === 'shop' ? { category: 'All' } : undefined)
+                        navigateTo(item.page, item.page === 'shop' ? { category: 'All', searchQuery: '', priceRange: 'all', sortBy: 'featured' } : undefined)
                       }
                       className={`w-full text-left py-3.5 px-2 font-display text-lg tracking-[0.16em] uppercase border-b border-white/10 transition-colors ${
                         isActive ? 'text-white font-bold' : 'text-neutral-400 hover:text-white'
@@ -176,6 +200,16 @@ export function Navbar() {
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  onClick={() => navigateTo('wishlist')}
+                  className={`w-full text-left py-3.5 px-2 font-display text-lg tracking-[0.16em] uppercase border-b border-white/10 flex items-center justify-between transition-colors ${
+                    page === 'wishlist' ? 'text-white font-bold' : 'text-neutral-400 hover:text-white'
+                  }`}
+                >
+                  <span>WISHLIST</span>
+                  <span className="font-mono text-xs bg-white/15 px-2 py-0.5">{wishlist.length}</span>
+                </button>
               </nav>
             </div>
 

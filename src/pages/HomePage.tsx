@@ -24,9 +24,12 @@ export function HomePage() {
           {/* Background Urban Concrete Streetwear Photography */}
           <img
             src={BRAND_INFO.heroImage}
-            alt="TWINS FASHION streetwear model standing against dark urban concrete architecture"
+            alt="TWINS FASHION streetwear model in oversized dark brown t-shirt, cap, and cargo pants against raw concrete urban architecture"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 h-full w-full object-cover object-center lg:object-[62%_20%]"
+            className="absolute inset-0 h-full w-full object-cover object-[72%_18%] sm:object-center"
           />
 
           {/* Measured Gradient Scrim for Guaranteed Text Legibility */}
@@ -112,6 +115,8 @@ export function HomePage() {
               <img
                 src={cat.image}
                 alt={cat.title}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className={`h-full w-full object-cover ${cat.imagePosition || 'object-center'} brightness-90 contrast-105 transition-transform duration-500 ease-out group-hover:scale-105`}
               />
@@ -167,6 +172,8 @@ export function HomePage() {
               <img
                 src={BRAND_INFO.editorialArrivalsImage}
                 alt="TWINS FASHION New Arrivals lookbook model seated on concrete steps"
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
               />

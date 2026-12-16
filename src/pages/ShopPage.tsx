@@ -22,9 +22,17 @@ const PRICE_RANGES: { id: 'all' | 'under-1500' | '1500-2500' | 'over-2500'; labe
 ];
 
 export function ShopPage() {
-  const { shopCategory, setShopCategory, shopSearch, setShopSearch } = useStore();
-  const [priceRange, setPriceRange] = useState<'all' | 'under-1500' | '1500-2500' | 'over-2500'>('all');
-  const [sortBy, setSortBy] = useState<SortOption>('featured');
+  const {
+    shopCategory,
+    setShopCategory,
+    shopSearch,
+    setShopSearch,
+    shopPriceRange,
+    setShopPriceRange,
+    shopSortBy,
+    setShopSortBy,
+    resetShopFilters,
+  } = useStore();
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   const filteredProducts = useMemo(
@@ -32,20 +40,21 @@ export function ShopPage() {
       filterAndSortProducts(PRODUCTS, {
         category: shopCategory,
         searchQuery: shopSearch,
-        priceRange,
-        sortBy,
+        priceRange: shopPriceRange,
+        sortBy: shopSortBy,
       }),
-    [shopCategory, shopSearch, priceRange, sortBy]
+    [shopCategory, shopSearch, shopPriceRange, shopSortBy]
   );
 
   const hasActiveFilters =
-    shopCategory !== 'All' || shopSearch.trim() !== '' || priceRange !== 'all';
+    shopCategory !== 'All' ||
+    shopSearch.trim() !== '' ||
+    shopPriceRange !== 'all' ||
+    shopSortBy !== 'featured';
 
   const resetFilters = () => {
-    setShopCategory('All');
-    setShopSearch('');
-    setPriceRange('all');
-    setSortBy('featured');
+    resetShopFilters();
+    setMobileFilterOpen(false);
   };
 
   const renderFilterControls = (inDrawer = false) => (
@@ -108,13 +117,13 @@ export function ShopPage() {
         </h3>
         <div className="flex flex-col gap-1.5">
           {PRICE_RANGES.map((range) => {
-            const active = priceRange === range.id;
+            const active = shopPriceRange === range.id;
             return (
               <button
                 key={range.id}
                 type="button"
                 onClick={() => {
-                  setPriceRange(range.id);
+                  setShopPriceRange(range.id);
                   if (inDrawer) setMobileFilterOpen(false);
                 }}
                 aria-pressed={active}
@@ -190,8 +199,8 @@ export function ShopPage() {
             </label>
             <select
               id="shop-sort-select"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              value={shopSortBy}
+              onChange={(e) => setShopSortBy(e.target.value as SortOption)}
               className="h-10 px-3 bg-white border border-black/15 text-xs font-medium text-[#080808] focus:border-[#080808] focus:outline-none"
             >
               <option value="featured">Featured</option>

@@ -45,6 +45,8 @@ export function CollectionsPage() {
                 <img
                   src={item.image}
                   alt={item.title}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className={`h-full w-full object-cover ${item.imagePosition || 'object-center'} transition-transform duration-700 hover:scale-105`}
                 />

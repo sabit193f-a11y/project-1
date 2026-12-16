@@ -4,6 +4,8 @@ import {
   CheckoutFormState,
   CheckoutValidationErrors,
   FilterCategory,
+  PreviewSide,
+  PriceRangeFilter,
   Product,
   SortOption,
 } from '../types';
@@ -16,7 +18,7 @@ export function formatBDT(amount: number): string {
 export interface FilterOptions {
   category?: FilterCategory;
   searchQuery?: string;
-  priceRange?: 'all' | 'under-1500' | '1500-2500' | 'over-2500';
+  priceRange?: PriceRangeFilter;
   sortBy?: SortOption;
 }
 
@@ -124,6 +126,8 @@ export function addToCartState(
     return { items: updated };
   }
 
+  const colorFrontImage = getProductSideImage(product, 'front', chosenColor);
+
   const newItem: CartItem = {
     key,
     productId: product.id,
@@ -131,7 +135,7 @@ export function addToCartState(
     name: product.name,
     category: product.category,
     price: product.price,
-    image: product.image,
+    image: colorFrontImage || product.image,
     visualVariant: product.visualVariant,
     size: chosenSize,
     color: chosenColor,
@@ -247,3 +251,119 @@ export function buildWhatsAppOrderUrl(
   const digits = whatsappNumber.replace(/\D/g, '');
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
+
+export function togglePreviewSide(side: PreviewSide): PreviewSide {
+  return side === 'front' ? 'back' : 'front';
+}
+
+export function getPreviewHintLabel(side: PreviewSide): string {
+  return side === 'front' ? 'CLICK TO VIEW BACK' : 'CLICK TO VIEW FRONT';
+}
+
+export function hasProductBackView(product: Product, colorName?: string): boolean {
+  const hasDedicatedSvgBack =
+    product.visualVariant === 'studio-overshirt' ||
+    product.visualVariant === 'studio-polo';
+  const resolvedFront = getProductSideImage(product, 'front', colorName) || '';
+  const resolvedBack = getProductSideImage(product, 'back', colorName) || '';
+  const hasBackPhoto =
+    resolvedBack.length > 0 && resolvedBack !== resolvedFront;
+
+  return hasDedicatedSvgBack || hasBackPhoto;
+}
+
+export function getProductSideImage(
+  product: Product,
+  side: PreviewSide,
+  colorName?: string
+): string | null {
+  const matchedColor = colorName
+    ? product.colors.find((c) => c.name === colorName)
+    : product.colors[0];
+
+  if (side === 'front') {
+    if (matchedColor?.image && matchedColor.image.trim().length > 0) {
+      return matchedColor.image.trim();
+    }
+    return product.image || null;
+  }
+
+  if (matchedColor?.backImage && matchedColor.backImage.trim().length > 0) {
+    return matchedColor.backImage.trim();
+  }
+  if (
+    typeof product.backImage === 'string' &&
+    product.backImage.trim().length > 0
+  ) {
+    return product.backImage.trim();
+  }
+  return null;
+}
+
+const VALID_CATEGORIES: FilterCategory[] = [
+  'All',
+  "Men's Collection",
+  'T-Shirts',
+  'Shirts',
+  'New Arrivals',
+];
+
+const VALID_PRICES: PriceRangeFilter[] = [
+  'all',
+  'under-1500',
+  '1500-2500',
+  'over-2500',
+];
+
+const VALID_SORTS: SortOption[] = [
+  'featured',
+  'newest',
+  'price-asc',
+  'price-desc',
+];
+
+export interface ShopQueryState {
+  category: FilterCategory;
+  searchQuery: string;
+  priceRange: PriceRangeFilter;
+  sortBy: SortOption;
+}
+
+export function parseShopQueryParams(search: string): ShopQueryState {
+  const params = new URLSearchParams(search);
+  const rawCategory = params.get('category') as FilterCategory | null;
+  const rawPrice = params.get('price') as PriceRangeFilter | null;
+  const rawSort = params.get('sort') as SortOption | null;
+  const rawSearch = params.get('q') || '';
+
+  return {
+    category:
+      rawCategory && VALID_CATEGORIES.includes(rawCategory)
+        ? rawCategory
+        : 'All',
+    searchQuery: rawSearch,
+    priceRange:
+      rawPrice && VALID_PRICES.includes(rawPrice) ? rawPrice : 'all',
+    sortBy:
+      rawSort && VALID_SORTS.includes(rawSort) ? rawSort : 'featured',
+  };
+}
+
+export function buildShopQueryString(state: Partial<ShopQueryState>): string {
+  const params = new URLSearchParams();
+  if (state.category && state.category !== 'All') {
+    params.set('category', state.category);
+  }
+  if (state.searchQuery && state.searchQuery.trim().length > 0) {
+    params.set('q', state.searchQuery.trim());
+  }
+  if (state.priceRange && state.priceRange !== 'all') {
+    params.set('price', state.priceRange);
+  }
+  if (state.sortBy && state.sortBy !== 'featured') {
+    params.set('sort', state.sortBy);
+  }
+  const str = params.toString();
+  return str ? `?${str}` : '';
+}
+

@@ -14,10 +14,11 @@ export const BRAND_INFO = {
   whatsappNumberRaw: '8801350884245',
   whatsappUrl: 'https://wa.me/8801350884245',
   facebookUrl: 'https://www.facebook.com/twinsfashions',
-  logoSrc: '/assets/aistudio/image_6b670fd3.png',
-  heroImage: '/src/assets/images/twins_hero_streetwear_1797426104609.jpg',
-  editorialArrivalsImage: '/src/assets/images/twins_editorial_arrivals_1797426105417.jpg',
-  editorialMensImage: '/src/assets/images/twins_mens_shirts_editorial_1797426105344.jpg',
+  logoSrc: '/src/assets/images/twins_logo_dark.webp',
+  logoLightSrc: '/src/assets/images/twins_logo_light.webp',
+  heroImage: '/src/assets/images/twins_hero_streetwear_v2_1797427389296.webp',
+  editorialArrivalsImage: '/src/assets/images/twins_editorial_arrivals_1797426105417.webp',
+  editorialMensImage: '/src/assets/images/twins_mens_shirts_editorial_1797426105344.webp',
   mapEmbedUrl:
     'https://maps.google.com/maps?q=CQQ6%2BMR6%2C+Kishoreganj%2C+Bangladesh&t=&z=15&ie=UTF8&iwloc=&output=embed',
   mapDirectUrl:

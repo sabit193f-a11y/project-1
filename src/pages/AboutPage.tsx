@@ -83,6 +83,8 @@ export function AboutPage() {
             <img
               src={BRAND_INFO.editorialArrivalsImage}
               alt="TWINS FASHION editorial streetwear look"
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover"
             />
