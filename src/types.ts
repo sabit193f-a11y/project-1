@@ -1,0 +1,82 @@
+export type ProductCategory =
+  | "Men's Collection"
+  | 'T-Shirts'
+  | 'Shirts'
+  | 'New Arrivals';
+
+export type FilterCategory = 'All' | ProductCategory;
+
+export type SortOption = 'featured' | 'newest' | 'price-asc' | 'price-desc';
+
+export type VisualVariant = 'photo' | 'graphic-tee' | 'studio-overshirt' | 'studio-polo';
+
+export interface ProductColor {
+  name: string;
+  hex: string;
+}
+
+export interface Product {
+  id: string;
+  slug: string;
+  name: string;
+  category: ProductCategory;
+  tags: ProductCategory[];
+  price: number;
+  originalPrice?: number;
+  description: string;
+  fabric: string;
+  fit: string;
+  sizes: string[];
+  requiresSize: boolean;
+  colors: ProductColor[];
+  image: string;
+  gallery: string[];
+  visualVariant?: VisualVariant;
+  featured: boolean;
+  isNewArrival?: boolean;
+  createdAtOrder: number;
+}
+
+export interface CartItem {
+  key: string;
+  productId: string;
+  slug: string;
+  name: string;
+  category: ProductCategory;
+  price: number;
+  image: string;
+  visualVariant?: VisualVariant;
+  size: string;
+  color: string;
+  quantity: number;
+}
+
+export interface CartTotals {
+  itemCount: number;
+  subtotal: number;
+  total: number;
+}
+
+export interface CheckoutFormState {
+  customerName: string;
+  phoneNumber: string;
+  deliveryAddress: string;
+  district: string;
+  orderNotes: string;
+}
+
+export interface CheckoutValidationErrors {
+  customerName?: string;
+  phoneNumber?: string;
+  deliveryAddress?: string;
+  district?: string;
+}
+
+export type AppPage =
+  | 'home'
+  | 'shop'
+  | 'collections'
+  | 'product'
+  | 'about'
+  | 'contact'
+  | 'checkout';

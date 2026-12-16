@@ -1,0 +1,6 @@
+{
+  "name": "TWINS FASHION",
+  "description": "TWINS FASHION — Premium streetwear and modern clothing brand in Kishoreganj, Bangladesh. Style Without Limits.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
