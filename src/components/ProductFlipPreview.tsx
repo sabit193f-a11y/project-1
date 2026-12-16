@@ -15,6 +15,8 @@ interface ProductFlipPreviewProps {
   onOpenZoom?: (side: PreviewSide) => void;
   loading?: 'lazy' | 'eager';
   className?: string;
+  stageClassName?: string;
+  imageClassName?: string;
 }
 
 export function ProductFlipPreview({
@@ -25,6 +27,8 @@ export function ProductFlipPreview({
   onOpenZoom,
   loading = 'eager',
   className = '',
+  stageClassName = 'aspect-square',
+  imageClassName = 'object-cover',
 }: ProductFlipPreviewProps) {
   const isFlipped = side === 'back';
   const backAvailable = hasProductBackView(product, colorName);
@@ -34,7 +38,7 @@ export function ProductFlipPreview({
 
   return (
     <div
-      className={`group/flip relative w-full aspect-square bg-theme-studio overflow-hidden select-none transition-colors duration-300 ${className}`}
+      className={`group/flip relative w-full ${stageClassName} bg-theme-studio overflow-hidden select-none transition-colors duration-300 ${className}`}
     >
       <button
         type="button"
@@ -59,6 +63,7 @@ export function ProductFlipPreview({
               side="front"
               colorName={colorName}
               loading={loading}
+              imageClassName={imageClassName}
               disableHoverZoom
             />
           </div>
@@ -77,15 +82,16 @@ export function ProductFlipPreview({
                 side="back"
                 colorName={colorName}
                 loading={loading}
+                imageClassName={imageClassName}
                 disableHoverZoom
               />
             ) : (
-              <div className="w-full h-full bg-theme-studio flex flex-col items-center justify-center p-6 text-center">
-                <Shirt className="h-11 w-11 text-theme-muted mb-3" strokeWidth={1.3} />
-                <span className="font-display text-sm font-semibold uppercase tracking-[0.12em] text-theme-text">
+              <div className="w-full h-full bg-theme-studio flex flex-col items-center justify-center p-4 sm:p-6 text-center">
+                <Shirt className="h-8 w-8 sm:h-11 sm:w-11 text-theme-muted mb-2 sm:mb-3" strokeWidth={1.3} />
+                <span className="font-display text-xs sm:text-sm font-semibold uppercase tracking-[0.12em] text-theme-text">
                   Back View Unavailable
                 </span>
-                <span className="mt-1.5 max-w-[220px] text-xs text-theme-muted leading-relaxed">
+                <span className="mt-1 sm:mt-1.5 max-w-[220px] text-[11px] sm:text-xs text-theme-muted leading-relaxed">
                   No back-view image is available for {product.name}.
                 </span>
               </div>

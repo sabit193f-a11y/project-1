@@ -12,6 +12,7 @@ interface ProductVisualProps {
   disableHoverZoom?: boolean;
   loading?: 'lazy' | 'eager';
   className?: string;
+  imageClassName?: string;
 }
 
 export function ProductVisual({
@@ -24,6 +25,7 @@ export function ProductVisual({
   disableHoverZoom = false,
   loading = 'lazy',
   className = '',
+  imageClassName = 'object-cover',
 }: ProductVisualProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const uid = useId().replace(/:/g, '');
@@ -327,7 +329,7 @@ export function ProductVisual({
         decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}
-        className={`w-full h-full object-cover ${
+        className={`w-full h-full ${imageClassName} ${
           disableHoverZoom
             ? ''
             : 'transition-transform duration-500 ease-out group-hover:scale-[1.04]'
