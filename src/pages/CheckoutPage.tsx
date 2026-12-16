@@ -68,12 +68,12 @@ export function CheckoutPage() {
 
   if (cart.length === 0) {
     return (
-      <div className="bg-theme-bg text-theme-text min-h-[70vh] flex items-center justify-center px-4 py-16 transition-colors duration-300">
-        <div className="max-w-md w-full bg-theme-surface border border-theme-border p-10 text-center transition-colors duration-300">
+      <div className="bg-theme-bg text-theme-text min-h-[70vh] flex items-center justify-center px-3 sm:px-4 py-12 sm:py-16 transition-colors duration-300">
+        <div className="max-w-md w-full bg-theme-surface border border-theme-border p-6 sm:p-10 text-center transition-colors duration-300">
           <div className="mx-auto h-14 w-14 bg-theme-surface-alt flex items-center justify-center mb-4 transition-colors duration-300">
             <ShoppingBag className="h-6 w-6 text-theme-muted" />
           </div>
-          <h1 className="font-display text-2xl font-bold uppercase text-theme-text">
+          <h1 className="font-display text-xl sm:text-2xl font-bold uppercase text-theme-text">
             Your Bag Is Empty
           </h1>
           <p className="mt-2 text-sm text-theme-muted">
@@ -82,7 +82,7 @@ export function CheckoutPage() {
           <button
             type="button"
             onClick={() => navigateTo('shop', { category: 'All' })}
-            className="mt-6 h-11 px-8 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.18em] uppercase hover:bg-theme-accent-hover transition-colors duration-300"
+            className="mt-6 w-full sm:w-auto h-11 px-8 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.18em] uppercase hover:bg-theme-accent-hover transition-colors duration-300"
           >
             CONTINUE SHOPPING
           </button>
@@ -92,41 +92,41 @@ export function CheckoutPage() {
   }
 
   return (
-    <div className="bg-theme-bg text-theme-text py-10 sm:py-14 transition-colors duration-300">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div className="bg-theme-bg text-theme-text py-6 sm:py-14 transition-colors duration-300">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
         <button
           type="button"
           onClick={() => navigateTo('shop', { category: 'All', direction: 'back' })}
-          className="group inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase text-theme-muted hover:text-theme-text transition-colors mb-6"
+          className="group min-h-[40px] sm:min-h-0 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase text-theme-muted hover:text-theme-text transition-colors mb-4 sm:mb-6"
         >
           <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1" />
           Continue Shopping
         </button>
 
-        <div className="mb-8">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-theme-muted">
+        <div className="mb-6 sm:mb-8">
+          <p className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.22em] text-theme-muted">
             TWINS FASHION / WHATSAPP ORDERING
           </p>
-          <h1 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-theme-text">
+          <h1 className="mt-1 font-display text-2xl sm:text-4xl font-extrabold uppercase tracking-tight text-theme-text">
             Checkout
           </h1>
-          <p className="mt-2 text-sm text-theme-muted max-w-2xl">
+          <p className="mt-2 text-xs sm:text-sm text-theme-muted max-w-2xl">
             Demonstration checkout: complete your delivery details below to generate a formatted order message for TWINS FASHION on WhatsApp ({BRAND_INFO.phoneDisplay}).
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-start">
           {/* Left: Delivery Details Form */}
           <form
             onSubmit={handlePlaceOrder}
             noValidate
-            className="lg:col-span-7 bg-theme-surface border border-theme-border p-6 sm:p-8 space-y-5 transition-colors duration-300"
+            className="lg:col-span-7 bg-theme-surface border border-theme-border p-4 sm:p-8 space-y-4 sm:space-y-5 transition-colors duration-300"
           >
-            <h2 className="font-display text-lg font-bold uppercase tracking-wide pb-3 border-b border-theme-border text-theme-text">
+            <h2 className="font-display text-base sm:text-lg font-bold uppercase tracking-wide pb-3 border-b border-theme-border text-theme-text">
               Delivery Information
             </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
               <div>
                 <label
                   htmlFor="checkout-name"
@@ -137,10 +137,11 @@ export function CheckoutPage() {
                 <input
                   id="checkout-name"
                   type="text"
+                  autoComplete="name"
                   value={form.customerName}
                   onChange={(e) => handleFieldChange('customerName', e.target.value)}
                   placeholder="Enter your full name"
-                  className={`w-full h-11 px-3.5 border text-sm bg-theme-input text-theme-text placeholder:text-theme-muted focus:outline-none transition-colors duration-300 ${
+                  className={`w-full h-11 px-3.5 border text-base sm:text-sm bg-theme-input text-theme-text placeholder:text-theme-muted focus:outline-none transition-colors duration-300 ${
                     errors.customerName
                       ? 'border-theme-danger'
                       : 'border-theme-border-strong focus:border-theme-text'
@@ -163,10 +164,12 @@ export function CheckoutPage() {
                 <input
                   id="checkout-phone"
                   type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
                   value={form.phoneNumber}
                   onChange={(e) => handleFieldChange('phoneNumber', e.target.value)}
                   placeholder="01XXX-XXXXXX"
-                  className={`w-full h-11 px-3.5 border text-sm bg-theme-input text-theme-text placeholder:text-theme-muted font-mono focus:outline-none transition-colors duration-300 ${
+                  className={`w-full h-11 px-3.5 border text-base sm:text-sm bg-theme-input text-theme-text placeholder:text-theme-muted font-mono focus:outline-none transition-colors duration-300 ${
                     errors.phoneNumber
                       ? 'border-theme-danger'
                       : 'border-theme-border-strong focus:border-theme-text'
@@ -190,10 +193,11 @@ export function CheckoutPage() {
               <input
                 id="checkout-address"
                 type="text"
+                autoComplete="street-address"
                 value={form.deliveryAddress}
                 onChange={(e) => handleFieldChange('deliveryAddress', e.target.value)}
                 placeholder="House, road, area / landmark"
-                className={`w-full h-11 px-3.5 border text-sm bg-theme-input text-theme-text placeholder:text-theme-muted focus:outline-none transition-colors duration-300 ${
+                className={`w-full h-11 px-3.5 border text-base sm:text-sm bg-theme-input text-theme-text placeholder:text-theme-muted focus:outline-none transition-colors duration-300 ${
                   errors.deliveryAddress
                     ? 'border-theme-danger'
                     : 'border-theme-border-strong focus:border-theme-text'
@@ -219,7 +223,7 @@ export function CheckoutPage() {
                 value={form.district}
                 onChange={(e) => handleFieldChange('district', e.target.value)}
                 placeholder="e.g., Kishoreganj, Dhaka"
-                className={`w-full h-11 px-3.5 border text-sm bg-theme-input text-theme-text placeholder:text-theme-muted focus:outline-none transition-colors duration-300 ${
+                className={`w-full h-11 px-3.5 border text-base sm:text-sm bg-theme-input text-theme-text placeholder:text-theme-muted focus:outline-none transition-colors duration-300 ${
                   errors.district
                     ? 'border-theme-danger'
                     : 'border-theme-border-strong focus:border-theme-text'
@@ -245,13 +249,13 @@ export function CheckoutPage() {
                 value={form.orderNotes}
                 onChange={(e) => handleFieldChange('orderNotes', e.target.value)}
                 placeholder="Preferred delivery time or sizing instructions..."
-                className="w-full p-3.5 border border-theme-border-strong text-sm bg-theme-input text-theme-text placeholder:text-theme-muted focus:border-theme-text focus:outline-none transition-colors duration-300"
+                className="w-full p-3.5 border border-theme-border-strong text-base sm:text-sm bg-theme-input text-theme-text placeholder:text-theme-muted focus:border-theme-text focus:outline-none transition-colors duration-300"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full h-12 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.2em] uppercase hover:bg-theme-accent-hover transition-colors duration-300"
+              className="w-full h-12 px-4 bg-theme-accent text-theme-accent-fg text-[11px] sm:text-xs font-semibold tracking-[0.14em] sm:tracking-[0.2em] uppercase hover:bg-theme-accent-hover transition-colors duration-300"
             >
               PLACE ORDER ON WHATSAPP
             </button>
@@ -259,7 +263,7 @@ export function CheckoutPage() {
             {generatedOrder && (
               <div
                 data-testid="whatsapp-order-ready"
-                className="p-5 bg-theme-surface-alt border border-theme-text space-y-4 animate-section-fade transition-colors duration-300"
+                className="p-4 sm:p-5 bg-theme-surface-alt border border-theme-text space-y-3.5 sm:space-y-4 animate-section-fade transition-colors duration-300"
               >
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-display text-sm font-bold uppercase tracking-[0.12em] text-theme-text">
@@ -268,14 +272,17 @@ export function CheckoutPage() {
                   <button
                     type="button"
                     onClick={handleCopyMessage}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-theme-text hover:underline"
+                    className="inline-flex items-center gap-1.5 py-1 sm:py-0 text-xs font-medium text-theme-text hover:underline"
                   >
                     {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     {copied ? 'Copied' : 'Copy Message'}
                   </button>
                 </div>
 
-                <pre className="p-3.5 bg-theme-surface border border-theme-border text-xs font-mono whitespace-pre-wrap text-theme-text-secondary leading-relaxed max-h-56 overflow-y-auto transition-colors duration-300">
+                <pre
+                  data-lenis-prevent
+                  className="p-3 sm:p-3.5 bg-theme-surface border border-theme-border text-xs font-mono whitespace-pre-wrap break-words text-theme-text-secondary leading-relaxed max-h-56 overflow-y-auto overscroll-contain transition-colors duration-300"
+                >
                   {generatedOrder.message}
                 </pre>
 
@@ -283,24 +290,24 @@ export function CheckoutPage() {
                   href={generatedOrder.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full h-12 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.18em] uppercase inline-flex items-center justify-center gap-2 hover:bg-theme-accent-hover transition-colors duration-300"
+                  className="w-full min-h-[48px] px-4 py-2.5 bg-theme-accent text-theme-accent-fg text-[11px] sm:text-xs font-semibold tracking-[0.1em] sm:tracking-[0.18em] uppercase inline-flex items-center justify-center gap-2 text-center hover:bg-theme-accent-hover transition-colors duration-300"
                 >
-                  OPEN WHATSAPP CHAT ({BRAND_INFO.phoneDisplay})
-                  <ExternalLink className="h-4 w-4" />
+                  <span>OPEN WHATSAPP CHAT ({BRAND_INFO.phoneDisplay})</span>
+                  <ExternalLink className="h-4 w-4 shrink-0" />
                 </a>
               </div>
             )}
           </form>
 
           {/* Right: Order Summary */}
-          <aside className="lg:col-span-5 bg-theme-surface border border-theme-border p-6 sm:p-8 space-y-6 transition-colors duration-300">
-            <h2 className="font-display text-lg font-bold uppercase tracking-wide pb-3 border-b border-theme-border text-theme-text">
+          <aside className="lg:col-span-5 bg-theme-surface border border-theme-border p-4 sm:p-8 space-y-5 sm:space-y-6 transition-colors duration-300">
+            <h2 className="font-display text-base sm:text-lg font-bold uppercase tracking-wide pb-3 border-b border-theme-border text-theme-text">
               Order Summary ({cartTotals.itemCount})
             </h2>
 
             <ul className="divide-y divide-theme-border">
               {cart.map((item) => (
-                <li key={item.key} className="py-3.5 flex gap-3.5">
+                <li key={item.key} className="py-3.5 flex gap-3 sm:gap-3.5">
                   <div className="h-16 w-14 shrink-0 bg-theme-studio overflow-hidden transition-colors duration-300">
                     <ProductVisual
                       src={item.image}
@@ -319,7 +326,7 @@ export function CheckoutPage() {
                         type="button"
                         onClick={() => removeFromCart(item.key)}
                         aria-label={`Remove ${item.name}`}
-                        className="text-theme-muted hover:text-theme-danger transition-colors"
+                        className="h-8 w-8 sm:h-auto sm:w-auto flex items-center justify-center text-theme-muted hover:text-theme-danger transition-colors shrink-0"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -333,7 +340,7 @@ export function CheckoutPage() {
                           type="button"
                           onClick={() => updateQuantity(item.key, -1)}
                           aria-label={`Decrease quantity for ${item.name}`}
-                          className="h-7 w-7 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
+                          className="h-8 w-8 sm:h-7 sm:w-7 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
                         >
                           <Minus className="h-3 w-3" />
                         </button>
@@ -344,7 +351,7 @@ export function CheckoutPage() {
                           type="button"
                           onClick={() => updateQuantity(item.key, 1)}
                           aria-label={`Increase quantity for ${item.name}`}
-                          className="h-7 w-7 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
+                          className="h-8 w-8 sm:h-7 sm:w-7 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
                         >
                           <Plus className="h-3 w-3" />
                         </button>

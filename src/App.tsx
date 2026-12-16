@@ -84,7 +84,7 @@ function StorefrontShell() {
         <div
           role="status"
           aria-live="polite"
-          className={`fixed bottom-5 right-5 z-50 bg-theme-accent text-theme-accent-fg px-5 py-3 text-xs font-medium tracking-[0.12em] uppercase border border-theme-border shadow-xl transition-colors duration-300 ${
+          className={`fixed bottom-4 left-3 right-3 sm:left-auto sm:bottom-5 sm:right-5 sm:max-w-sm z-50 bg-theme-accent text-theme-accent-fg px-4 sm:px-5 py-3 text-xs font-medium tracking-[0.1em] sm:tracking-[0.12em] uppercase text-center sm:text-left border border-theme-border shadow-xl transition-colors duration-300 ${
             isToastClosing ? 'animate-modal-out' : 'animate-modal-in'
           }`}
         >

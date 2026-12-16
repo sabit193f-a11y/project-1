@@ -40,10 +40,16 @@ export function ShopPage() {
     shopSortBy,
     setShopSortBy,
     resetShopFilters,
+    lockBodyScroll,
   } = useStore();
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const { shouldRender: showMobileFilter, isClosing: isMobileFilterClosing } =
     useAnimatedVisibility(mobileFilterOpen, 220);
+
+  useEffect(() => {
+    if (!showMobileFilter) return;
+    return lockBodyScroll();
+  }, [showMobileFilter, lockBodyScroll]);
 
   const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
   const { shouldRender: showSortMenu, isClosing: isSortMenuClosing } =
@@ -122,7 +128,7 @@ export function ShopPage() {
             value={shopSearch}
             onChange={(e) => setShopSearch(e.target.value)}
             placeholder="Search name or fabric..."
-            className="w-full h-10 pl-9 pr-3 bg-theme-surface border border-theme-border-strong text-sm text-theme-text placeholder:text-theme-muted focus:border-theme-text focus:outline-none transition-colors duration-300"
+            className="w-full h-11 sm:h-10 pl-9 pr-3 bg-theme-surface border border-theme-border-strong text-base sm:text-sm text-theme-text placeholder:text-theme-muted focus:border-theme-text focus:outline-none transition-colors duration-300"
           />
         </div>
       </div>
@@ -144,7 +150,7 @@ export function ShopPage() {
                   if (inDrawer) setMobileFilterOpen(false);
                 }}
                 aria-pressed={active}
-                className={`w-full text-left px-3 py-2 text-sm transition-colors duration-300 border ${
+                className={`w-full text-left px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 text-sm transition-colors duration-300 border ${
                   active
                     ? 'bg-theme-accent text-theme-accent-fg border-theme-accent font-medium'
                     : 'bg-theme-surface text-theme-text border-theme-border hover:border-theme-text'
@@ -174,7 +180,7 @@ export function ShopPage() {
                   if (inDrawer) setMobileFilterOpen(false);
                 }}
                 aria-pressed={active}
-                className={`w-full text-left px-3 py-2 text-sm transition-colors duration-300 border ${
+                className={`w-full text-left px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 text-sm transition-colors duration-300 border ${
                   active
                     ? 'bg-theme-accent text-theme-accent-fg border-theme-accent font-medium'
                     : 'bg-theme-surface text-theme-text border-theme-border hover:border-theme-text'
@@ -191,7 +197,7 @@ export function ShopPage() {
         <button
           type="button"
           onClick={resetFilters}
-          className="w-full h-10 border border-theme-border-strong text-theme-text text-xs font-semibold tracking-[0.16em] uppercase hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300"
+          className="w-full h-11 sm:h-10 border border-theme-border-strong text-theme-text text-xs font-semibold tracking-[0.16em] uppercase hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300"
         >
           Clear All Filters
         </button>
@@ -203,33 +209,59 @@ export function ShopPage() {
     <div className="bg-theme-bg text-theme-text min-h-[75vh] transition-colors duration-300">
       {/* Page Banner */}
       <div className="bg-theme-banner text-theme-text border-b border-theme-border transition-colors duration-300">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
-          <p className="text-[11px] uppercase tracking-[0.24em] text-theme-muted">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-8 sm:py-14">
+          <p className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.24em] text-theme-muted">
             TWINS FASHION / STOREFRONT
           </p>
-          <h1 className="mt-2 font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight uppercase">
+          <h1 className="mt-1.5 sm:mt-2 font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight uppercase">
             {shopCategory === 'All' ? 'Shop All Styles' : shopCategory}
           </h1>
-          <p className="mt-2 text-sm text-theme-muted max-w-xl">
+          <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-theme-muted max-w-xl">
             Curated streetwear essentials, heavyweight cotton tees, and tailored everyday layers.
           </p>
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-6 sm:py-12">
+        {/* Mobile Quick Category Strip */}
+        <div
+          className="lg:hidden flex items-center gap-2 overflow-x-auto pb-3 mb-4 border-b border-theme-border"
+          role="group"
+          aria-label="Quick category filter"
+        >
+          {CATEGORIES.map((cat) => {
+            const active = shopCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setShopCategory(cat)}
+                aria-pressed={active}
+                className={`h-9 px-3.5 text-[11px] font-medium tracking-[0.12em] uppercase whitespace-nowrap shrink-0 border transition-colors duration-300 ${
+                  active
+                    ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
+                    : 'bg-theme-surface text-theme-text border-theme-border-strong'
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Top Utility Bar: Result Count + Mobile Filter Trigger + Sort */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-theme-border transition-colors duration-300">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-6 mb-5 sm:mb-8 border-b border-theme-border transition-colors duration-300">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileFilterOpen(true)}
-              className="lg:hidden h-10 px-4 bg-theme-surface border border-theme-border-strong text-theme-text text-xs font-semibold tracking-[0.14em] uppercase inline-flex items-center gap-2 hover:border-theme-text transition-colors duration-300"
+              className="lg:hidden h-10 px-3.5 sm:px-4 bg-theme-surface border border-theme-border-strong text-theme-text text-xs font-semibold tracking-[0.14em] uppercase inline-flex items-center gap-2 hover:border-theme-text transition-colors duration-300"
             >
               <SlidersHorizontal className="h-4 w-4" />
               Filters
             </button>
-            <p className="text-sm text-theme-muted">
-              Showing{' '}
+            <p className="text-xs sm:text-sm text-theme-muted whitespace-nowrap">
+              <span className="hidden sm:inline">Showing </span>
               <span className="font-mono font-semibold text-theme-text tabular-nums">
                 {filteredProducts.length}
               </span>{' '}
@@ -237,10 +269,10 @@ export function ShopPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             <span
               id="shop-sort-label"
-              className="text-xs uppercase tracking-[0.14em] text-theme-muted"
+              className="hidden sm:inline text-xs uppercase tracking-[0.14em] text-theme-muted"
             >
               Sort by
             </span>
@@ -252,11 +284,11 @@ export function ShopPage() {
                 aria-expanded={sortDropdownOpen}
                 aria-labelledby="shop-sort-label shop-sort-select"
                 onClick={() => setSortDropdownOpen((open) => !open)}
-                className="h-10 min-w-[168px] px-3 bg-theme-surface border border-theme-border-strong text-xs font-medium text-theme-text hover:border-theme-text focus:border-theme-text focus:outline-none inline-flex items-center justify-between gap-2.5 transition-colors duration-300"
+                className="h-10 min-w-[144px] sm:min-w-[168px] px-3 bg-theme-surface border border-theme-border-strong text-xs font-medium text-theme-text hover:border-theme-text focus:border-theme-text focus:outline-none inline-flex items-center justify-between gap-2 transition-colors duration-300"
               >
-                <span>{activeSortLabel}</span>
+                <span className="truncate">{activeSortLabel}</span>
                 <ChevronDown
-                  className={`h-3.5 w-3.5 text-theme-muted transition-transform duration-200 ${
+                  className={`h-3.5 w-3.5 shrink-0 text-theme-muted transition-transform duration-200 ${
                     sortDropdownOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -327,7 +359,7 @@ export function ShopPage() {
             ) : (
               <div
                 key={`${shopCategory}-${shopPriceRange}-${shopSortBy}`}
-                className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 animate-section-fade"
+                className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6 animate-section-fade"
               >
                 {filteredProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
@@ -353,7 +385,8 @@ export function ShopPage() {
             onClick={() => setMobileFilterOpen(false)}
           />
           <div
-            className={`relative z-10 w-full max-w-xs bg-theme-bg text-theme-text h-full p-6 overflow-y-auto shadow-2xl border-l border-theme-border transition-colors duration-300 ${
+            data-lenis-prevent
+            className={`relative z-10 w-full max-w-[88vw] sm:max-w-xs bg-theme-bg text-theme-text h-full p-5 sm:p-6 overflow-y-auto overscroll-contain shadow-2xl border-l border-theme-border transition-colors duration-300 ${
               isMobileFilterClosing ? 'animate-drawer-out' : 'animate-drawer-in'
             }`}
           >
@@ -365,7 +398,7 @@ export function ShopPage() {
                 type="button"
                 onClick={() => setMobileFilterOpen(false)}
                 aria-label="Close filters"
-                className="h-10 w-10 flex items-center justify-center text-theme-text"
+                className="h-11 w-11 sm:h-10 sm:w-10 flex items-center justify-center text-theme-text"
               >
                 <X className="h-5 w-5" />
               </button>

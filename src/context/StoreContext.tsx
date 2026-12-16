@@ -19,6 +19,7 @@ import {
   ShopQueryState,
   updateCartItemQuantity,
 } from '../utils/storeLogic';
+import { useSmoothScroll } from '../hooks/useSmoothScroll';
 
 const CART_STORAGE_KEY = 'twins_fashion_cart_v1';
 const WISHLIST_STORAGE_KEY = 'twins_fashion_wishlist_v1';
@@ -97,6 +98,8 @@ interface StoreContextValue {
   theme: ThemeMode;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
+
+  lockBodyScroll: () => () => void;
 }
 
 const StoreContext = createContext<StoreContextValue | undefined>(undefined);
@@ -227,7 +230,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [externalScrollLocks, setExternalScrollLocks] = useState(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const lockBodyScroll = useCallback(() => {
+    setExternalScrollLocks((count) => count + 1);
+    return () => {
+      setExternalScrollLocks((count) => Math.max(0, count - 1));
+    };
+  }, []);
+
+  const isScrollPaused =
+    isCartOpen ||
+    isSearchOpen ||
+    isMobileMenuOpen ||
+    Boolean(quickViewProduct) ||
+    externalScrollLocks > 0;
+
+  const { scrollToTop } = useSmoothScroll({
+    paused: isScrollPaused,
+    resizeKey: `${page}:${productSlug ?? ''}:${shopCategory}:${shopPriceRange}:${shopSortBy}:${shopSearch}`,
+  });
   const [theme, setThemeState] = useState<ThemeMode>(() => {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
@@ -344,7 +367,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setProductSlug(targetSlug);
         currentRouteRef.current = { page: targetPage, productSlug: targetSlug };
         setTransitionPhase('idle');
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        scrollToTop(true);
         return;
       }
 
@@ -359,7 +382,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setPage(targetPage);
         setProductSlug(targetSlug);
         currentRouteRef.current = { page: targetPage, productSlug: targetSlug };
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        scrollToTop(true);
         setTransitionPhase('entering');
 
         enterTimerRef.current = window.setTimeout(() => {
@@ -368,7 +391,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }, PAGE_ENTER_MS);
       }, PAGE_EXIT_MS);
     },
-    [applyShopState, clearTransitionTimers]
+    [applyShopState, clearTransitionTimers, scrollToTop]
   );
 
   useEffect(() => {
@@ -546,7 +569,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         if (targetPage === 'shop') {
           applyShopState(nextShopState);
         }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        scrollToTop(false);
         return;
       }
 
@@ -557,7 +580,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         targetPage === 'shop' ? nextShopState : undefined
       );
     },
-    [applyShopState, runPageTransition, shopCategory, shopPriceRange, shopSearch, shopSortBy]
+    [applyShopState, runPageTransition, scrollToTop, shopCategory, shopPriceRange, shopSearch, shopSortBy]
   );
 
   const addToCart = useCallback(
@@ -662,6 +685,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     theme,
     setTheme,
     toggleTheme,
+    lockBodyScroll,
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

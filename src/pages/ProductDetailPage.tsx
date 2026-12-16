@@ -88,29 +88,29 @@ export function ProductDetailPage() {
 
   return (
     <div className="bg-theme-bg text-theme-text transition-colors duration-300">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-5 sm:py-12">
         {/* Breadcrumb */}
-        <div className="mb-6 flex items-center justify-between gap-4">
+        <div className="mb-4 sm:mb-6 flex items-center justify-between gap-3 sm:gap-4">
           <button
             type="button"
             onClick={() =>
               navigateTo('shop', { category: product.category, direction: 'back' })
             }
-            className="group inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase text-theme-muted hover:text-theme-text transition-colors"
+            className="group min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.14em] sm:tracking-[0.16em] uppercase text-theme-muted hover:text-theme-text transition-colors truncate"
           >
-            <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1" />
-            Back to {product.category}
+            <ArrowLeft className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-1" />
+            <span className="truncate">Back to {product.category}</span>
           </button>
 
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-theme-muted">
+          <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-theme-muted shrink-0">
             {product.category}
           </span>
         </div>
 
         {/* Main Split Layout: Gallery Left, Contiguous Purchase Module Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-start">
           {/* Gallery */}
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 space-y-2.5 sm:space-y-3">
             <div className="aspect-square w-full bg-theme-studio border border-theme-border overflow-hidden relative transition-colors duration-300">
               {activeImageIndex === 0 ? (
                 <div
@@ -153,7 +153,7 @@ export function ProductDetailPage() {
                     />
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute bottom-3 right-3 bg-theme-overlay text-theme-text border border-theme-border px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase transition-colors duration-300"
+                      className="pointer-events-none absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 bg-theme-overlay text-theme-text border border-theme-border px-2 sm:px-2.5 py-1 sm:py-1.5 font-mono text-[9px] sm:text-[10px] font-semibold tracking-[0.12em] sm:tracking-[0.14em] uppercase transition-colors duration-300"
                     >
                       CLICK FOR FRONT / BACK VIEW
                     </span>
@@ -162,7 +162,7 @@ export function ProductDetailPage() {
                     type="button"
                     onClick={() => setIsZoomOpen(true)}
                     aria-label={`Zoom editorial image of ${product.name}`}
-                    className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 bg-theme-overlay text-theme-text border border-theme-border px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300 shadow-xs"
+                    className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-20 min-h-[36px] sm:min-h-0 inline-flex items-center gap-1.5 bg-theme-overlay text-theme-text border border-theme-border px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300 shadow-xs"
                   >
                     <ZoomIn className="h-3.5 w-3.5" strokeWidth={2} />
                     ZOOM
@@ -171,7 +171,7 @@ export function ProductDetailPage() {
               )}
             </div>
 
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-4 gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => {
@@ -266,13 +266,13 @@ export function ProductDetailPage() {
           </div>
 
           {/* Purchase Module */}
-          <div className="lg:col-span-5 bg-theme-surface border border-theme-border p-6 sm:p-8 lg:sticky lg:top-28 transition-colors duration-300">
-            <div className="flex items-start justify-between gap-4">
+          <div className="lg:col-span-5 bg-theme-surface border border-theme-border p-4 sm:p-8 lg:sticky lg:top-28 transition-colors duration-300">
+            <div className="flex items-start justify-between gap-3 sm:gap-4">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.2em] text-theme-muted">
+                <p className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.2em] text-theme-muted">
                   TWINS FASHION · {product.category}
                 </p>
-                <h1 className="mt-2 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-theme-text leading-tight">
+                <h1 className="mt-1.5 sm:mt-2 font-display text-xl sm:text-3xl font-extrabold tracking-tight text-theme-text leading-tight">
                   {product.name}
                 </h1>
               </div>
@@ -281,7 +281,7 @@ export function ProductDetailPage() {
                 type="button"
                 onClick={() => toggleWishlist(product.id)}
                 aria-label={wishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
-                className={`h-10 w-10 shrink-0 flex items-center justify-center border transition-colors duration-300 ${
+                className={`h-11 w-11 sm:h-10 sm:w-10 shrink-0 flex items-center justify-center border transition-colors duration-300 ${
                   wishlisted
                     ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
                     : 'border-theme-border-strong text-theme-text hover:border-theme-text'
@@ -351,7 +351,7 @@ export function ProductDetailPage() {
                         setActiveImageIndex(0);
                       }}
                       aria-pressed={active}
-                      className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border transition-colors duration-300 ${
+                      className={`inline-flex items-center gap-2 min-h-[40px] sm:min-h-0 px-3 sm:px-3.5 py-2 text-xs font-medium border transition-colors duration-300 ${
                         active
                           ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
                           : 'bg-theme-input text-theme-text border-theme-border-strong hover:border-theme-text'
@@ -370,7 +370,7 @@ export function ProductDetailPage() {
 
             {/* Size Selector */}
             {product.requiresSize && (
-              <div className="mt-6">
+              <div className="mt-5 sm:mt-6">
                 <div className="flex items-center justify-between mb-2.5">
                   <span className="text-xs uppercase tracking-[0.16em] text-theme-muted">
                     Size <span className="text-theme-danger">*</span>
@@ -416,7 +416,7 @@ export function ProductDetailPage() {
             )}
 
             {/* Quantity */}
-            <div className="mt-6 flex items-center justify-between">
+            <div className="mt-5 sm:mt-6 flex items-center justify-between">
               <span className="text-xs uppercase tracking-[0.16em] text-theme-muted">
                 Quantity
               </span>
@@ -425,7 +425,7 @@ export function ProductDetailPage() {
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   aria-label="Decrease quantity"
-                  className="h-10 w-10 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
+                  className="h-11 w-11 sm:h-10 sm:w-10 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
@@ -436,7 +436,7 @@ export function ProductDetailPage() {
                   type="button"
                   onClick={() => setQuantity((q) => q + 1)}
                   aria-label="Increase quantity"
-                  className="h-10 w-10 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
+                  className="h-11 w-11 sm:h-10 sm:w-10 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -444,20 +444,20 @@ export function ProductDetailPage() {
             </div>
 
             {/* Primary Actions */}
-            <div className="mt-6 space-y-2.5">
+            <div className="mt-5 sm:mt-6 space-y-2.5">
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="w-full h-12 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.18em] uppercase flex items-center justify-center gap-2 hover:bg-theme-accent-hover transition-colors duration-300"
+                className="w-full h-12 px-4 bg-theme-accent text-theme-accent-fg text-[11px] sm:text-xs font-semibold tracking-[0.12em] sm:tracking-[0.18em] uppercase flex items-center justify-center gap-2 hover:bg-theme-accent-hover transition-colors duration-300"
               >
-                <ShoppingBag className="h-4 w-4" />
+                <ShoppingBag className="h-4 w-4 shrink-0" />
                 ADD TO CART — {formatBDT(product.price * quantity)}
               </button>
 
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="w-full h-12 border border-theme-text bg-theme-input text-theme-text text-xs font-semibold tracking-[0.18em] uppercase hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300"
+                className="w-full h-12 px-4 border border-theme-text bg-theme-input text-theme-text text-[11px] sm:text-xs font-semibold tracking-[0.12em] sm:tracking-[0.18em] uppercase hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300"
               >
                 BUY NOW (WHATSAPP ORDER)
               </button>
@@ -466,17 +466,17 @@ export function ProductDetailPage() {
         </div>
 
         {/* Related Products */}
-        <section className="mt-20 pt-12 border-t border-theme-border">
-          <div className="mb-8">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-theme-muted">
+        <section className="mt-12 sm:mt-20 pt-8 sm:pt-12 border-t border-theme-border">
+          <div className="mb-6 sm:mb-8">
+            <p className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.22em] text-theme-muted">
               Complete The Look
             </p>
-            <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold uppercase text-theme-text">
+            <h2 className="mt-1 font-display text-xl sm:text-3xl font-bold uppercase text-theme-text">
               Related Products
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {relatedProducts.map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}

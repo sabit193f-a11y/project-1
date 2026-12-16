@@ -43,7 +43,7 @@ export function SearchModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-4 sm:pt-24 px-3 sm:px-4"
       role="dialog"
       aria-modal="true"
       aria-label="Search TWINS FASHION catalog"
@@ -60,7 +60,7 @@ export function SearchModal() {
           isClosing ? 'animate-modal-out' : 'animate-modal-in'
         }`}
       >
-        <form onSubmit={handleSubmit} className="flex items-center border-b border-theme-border px-4">
+        <form onSubmit={handleSubmit} className="flex items-center border-b border-theme-border px-3 sm:px-4">
           <Search className="h-5 w-5 text-theme-muted shrink-0" />
           <label htmlFor="global-search-input" className="sr-only">
             Search products
@@ -72,19 +72,22 @@ export function SearchModal() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search t-shirts, shirts, hoodies, outfits..."
-            className="w-full h-14 px-3 text-sm bg-transparent text-theme-text placeholder:text-theme-muted focus:outline-none"
+            className="w-full h-12 sm:h-14 px-3 text-base sm:text-sm bg-transparent text-theme-text placeholder:text-theme-muted focus:outline-none"
           />
           <button
             type="button"
             onClick={() => setIsSearchOpen(false)}
             aria-label="Close search"
-            className="h-10 w-10 flex items-center justify-center text-theme-muted hover:text-theme-text transition-colors"
+            className="h-11 w-11 sm:h-10 sm:w-10 flex items-center justify-center text-theme-muted hover:text-theme-text transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
         </form>
 
-        <div className="p-4 sm:p-5 max-h-[65vh] overflow-y-auto">
+        <div
+          data-lenis-prevent
+          className="p-3.5 sm:p-5 max-h-[70dvh] sm:max-h-[65vh] overflow-y-auto overscroll-contain"
+        >
           <div className="flex items-center justify-between mb-3">
             <span className="text-[11px] uppercase tracking-[0.16em] text-theme-muted">
               {query.trim() ? `Matches (${results.length})` : 'Popular Styles'}
@@ -94,7 +97,7 @@ export function SearchModal() {
               onClick={() =>
                 navigateTo('shop', { category: 'All', searchQuery: query.trim() })
               }
-              className="text-xs font-medium uppercase tracking-[0.12em] text-theme-text hover:underline inline-flex items-center gap-1"
+              className="text-xs font-medium uppercase tracking-[0.12em] text-theme-text hover:underline inline-flex items-center gap-1 py-1 sm:py-0"
             >
               View in Shop
               <ArrowRight className="h-3.5 w-3.5" />
@@ -121,7 +124,7 @@ export function SearchModal() {
                   key={item.id}
                   type="button"
                   onClick={() => navigateTo('product', { productSlug: item.slug })}
-                  className="w-full flex items-center gap-4 py-3 text-left hover:bg-theme-surface-hover px-2 transition-colors"
+                  className="w-full flex items-center gap-3 sm:gap-4 py-3 text-left hover:bg-theme-surface-hover px-1.5 sm:px-2 min-h-[64px] transition-colors"
                 >
                   <div className="h-14 w-14 shrink-0 bg-theme-studio overflow-hidden">
                     <ProductVisual

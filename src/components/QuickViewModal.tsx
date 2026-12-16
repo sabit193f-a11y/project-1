@@ -55,7 +55,7 @@ export function QuickViewModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={`Quick view ${activeProduct.name}`}
@@ -67,7 +67,8 @@ export function QuickViewModal() {
         onClick={closeQuickView}
       />
       <div
-        className={`relative z-10 w-full max-w-3xl bg-theme-bg text-theme-text border border-theme-border shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto transition-colors duration-300 ${
+        data-lenis-prevent
+        className={`relative z-10 w-full max-w-3xl bg-theme-bg text-theme-text border border-theme-border shadow-2xl overflow-hidden max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto overscroll-contain transition-colors duration-300 ${
           isClosing ? 'animate-modal-out' : 'animate-modal-in'
         }`}
       >
@@ -75,13 +76,13 @@ export function QuickViewModal() {
           type="button"
           onClick={closeQuickView}
           aria-label="Close quick view"
-          className="absolute top-3 right-3 z-20 h-10 w-10 flex items-center justify-center bg-theme-overlay border border-theme-border text-theme-text hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300"
+          className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-20 h-10 w-10 flex items-center justify-center bg-theme-overlay border border-theme-border text-theme-text hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300"
         >
           <X className="h-5 w-5" />
         </button>
 
         <div className="grid grid-cols-1 md:grid-cols-2">
-          <div className="aspect-square bg-theme-studio transition-colors duration-300">
+          <div className="aspect-[4/3] md:aspect-square bg-theme-studio transition-colors duration-300">
             <ProductFlipPreview
               product={activeProduct}
               side={previewSide}
@@ -97,12 +98,12 @@ export function QuickViewModal() {
             />
           </div>
 
-          <div className="p-6 sm:p-8 flex flex-col justify-between bg-theme-surface transition-colors duration-300">
+          <div className="p-4 sm:p-8 flex flex-col justify-between bg-theme-surface transition-colors duration-300">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.18em] text-theme-muted">
+              <p className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.18em] text-theme-muted">
                 {activeProduct.category}
               </p>
-              <h2 className="mt-1.5 font-display text-2xl font-bold text-theme-text leading-tight">
+              <h2 className="mt-1 sm:mt-1.5 font-display text-xl sm:text-2xl font-bold text-theme-text leading-tight">
                 {activeProduct.name}
               </h2>
 
@@ -173,7 +174,7 @@ export function QuickViewModal() {
                             setError(null);
                           }}
                           aria-pressed={active}
-                          className={`h-10 font-mono text-xs font-medium border transition-colors duration-300 ${
+                          className={`h-11 sm:h-10 font-mono text-xs font-medium border transition-colors duration-300 ${
                             active
                               ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
                               : 'bg-theme-input text-theme-text border-theme-border-strong hover:border-theme-text'
@@ -203,7 +204,7 @@ export function QuickViewModal() {
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     aria-label="Decrease quantity"
-                    className="h-9 w-9 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
+                    className="h-10 w-10 sm:h-9 sm:w-9 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
@@ -214,7 +215,7 @@ export function QuickViewModal() {
                     type="button"
                     onClick={() => setQuantity((q) => q + 1)}
                     aria-label="Increase quantity"
-                    className="h-9 w-9 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
+                    className="h-10 w-10 sm:h-9 sm:w-9 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -222,13 +223,13 @@ export function QuickViewModal() {
               </div>
             </div>
 
-            <div className="mt-6 pt-5 border-t border-theme-border space-y-2.5">
+            <div className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-theme-border space-y-2.5">
               <button
                 type="button"
                 onClick={handleAdd}
-                className="w-full h-11 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.18em] uppercase flex items-center justify-center gap-2 hover:bg-theme-accent-hover transition-colors duration-300"
+                className="w-full h-12 sm:h-11 px-4 bg-theme-accent text-theme-accent-fg text-[11px] sm:text-xs font-semibold tracking-[0.12em] sm:tracking-[0.18em] uppercase flex items-center justify-center gap-2 hover:bg-theme-accent-hover transition-colors duration-300"
               >
-                <ShoppingBag className="h-4 w-4" />
+                <ShoppingBag className="h-4 w-4 shrink-0" />
                 ADD TO BAG — {formatBDT(activeProduct.price * quantity)}
               </button>
               <button
@@ -236,10 +237,10 @@ export function QuickViewModal() {
                 onClick={() =>
                   navigateTo('product', { productSlug: activeProduct.slug })
                 }
-                className="w-full h-10 border border-theme-border-strong text-theme-text text-xs font-medium tracking-[0.16em] uppercase flex items-center justify-center gap-2 hover:bg-theme-surface-hover transition-colors duration-300"
+                className="w-full h-11 sm:h-10 px-4 border border-theme-border-strong text-theme-text text-[11px] sm:text-xs font-medium tracking-[0.14em] sm:tracking-[0.16em] uppercase flex items-center justify-center gap-2 hover:bg-theme-surface-hover transition-colors duration-300"
               >
                 VIEW FULL DETAILS
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
               </button>
             </div>
           </div>

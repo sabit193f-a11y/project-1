@@ -37,8 +37,8 @@ export function BrandLogo({
   }
 
   return (
-    <span className={`inline-flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0 ${className}`}>
-      <span className="relative h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 shrink-0 overflow-hidden flex items-center justify-center">
+    <span className={`inline-flex items-center gap-1 sm:gap-2 lg:gap-2.5 shrink-0 ${className}`}>
+      <span className="relative h-6 w-6 sm:h-9 sm:w-9 lg:h-10 lg:w-10 shrink-0 overflow-hidden flex items-center justify-center">
         <img
           src={logoSrc}
           alt="TWINS FASHION emblem"
@@ -50,7 +50,7 @@ export function BrandLogo({
         />
       </span>
       <span
-        className={`font-display text-xs sm:text-sm lg:text-base font-bold tracking-[0.1em] sm:tracking-[0.14em] lg:tracking-[0.22em] whitespace-nowrap transition-colors duration-300 ${
+        className={`font-display text-[10.5px] sm:text-sm lg:text-base font-bold tracking-[0.05em] sm:tracking-[0.14em] lg:tracking-[0.22em] whitespace-nowrap transition-colors duration-300 ${
           tone === 'auto'
             ? 'text-theme-text'
             : resolvedTone === 'dark'

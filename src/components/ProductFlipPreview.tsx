@@ -97,7 +97,7 @@ export function ProductFlipPreview({
       {/* Side Indicator Tag (Top-Left) */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-3 left-3 z-10 bg-theme-overlay text-theme-text border border-theme-border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.16em] uppercase transition-colors duration-300"
+        className="pointer-events-none absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-10 bg-theme-overlay text-theme-text border border-theme-border px-2 sm:px-2.5 py-1 font-mono text-[9px] sm:text-[10px] font-semibold tracking-[0.14em] sm:tracking-[0.16em] uppercase transition-colors duration-300"
       >
         {side === 'front' ? 'FRONT VIEW' : 'BACK VIEW'}
       </span>
@@ -108,7 +108,7 @@ export function ProductFlipPreview({
           type="button"
           onClick={() => onOpenZoom(side)}
           aria-label={`Zoom ${product.name} ${side} view`}
-          className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 bg-theme-overlay text-theme-text border border-theme-border px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300 shadow-xs"
+          className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-20 min-h-[36px] sm:min-h-0 inline-flex items-center gap-1.5 bg-theme-overlay text-theme-text border border-theme-border px-2.5 py-1.5 font-mono text-[9.5px] sm:text-[10px] font-semibold tracking-[0.12em] sm:tracking-[0.14em] uppercase hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300 shadow-xs"
         >
           <ZoomIn className="h-3.5 w-3.5" strokeWidth={2} />
           ZOOM
@@ -118,15 +118,15 @@ export function ProductFlipPreview({
       {/* Interactive Flip Hint (Bottom-Right) */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 bg-theme-overlay text-theme-text border border-theme-border px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase transition-colors duration-300 group-hover/flip:bg-theme-accent group-hover/flip:text-theme-accent-fg"
+        className="pointer-events-none absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 z-10 max-w-[calc(100%-20px)] inline-flex items-center gap-1.5 bg-theme-overlay text-theme-text border border-theme-border px-2 sm:px-2.5 py-1 sm:py-1.5 font-mono text-[9px] sm:text-[10px] font-semibold tracking-[0.1em] sm:tracking-[0.14em] uppercase transition-colors duration-300 group-hover/flip:bg-theme-accent group-hover/flip:text-theme-accent-fg"
       >
         <RotateCw
-          className={`h-3 w-3 transition-transform duration-500 ${
+          className={`h-3 w-3 shrink-0 transition-transform duration-500 ${
             isFlipped ? 'rotate-180' : ''
           }`}
           strokeWidth={2}
         />
-        {hintLabel}
+        <span className="truncate">{hintLabel}</span>
       </span>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Minus, Plus, RotateCcw, X } from 'lucide-react';
 import { PreviewSide, Product } from '../types';
+import { useStore } from '../context/StoreContext';
 import { useAnimatedVisibility } from '../hooks/useAnimatedVisibility';
 import { getProductSideImage, hasProductBackView } from '../utils/storeLogic';
 import { ProductVisual } from './ProductVisual';
@@ -29,6 +30,7 @@ export function ProductZoomModal({
   onChangeSide,
   onClose,
 }: ProductZoomModalProps) {
+  const { lockBodyScroll } = useStore();
   const { shouldRender, isClosing } = useAnimatedVisibility(isOpen, 200);
   const [scale, setScale] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -63,10 +65,12 @@ export function ProductZoomModal({
     if (!shouldRender) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const releaseLock = lockBodyScroll();
     return () => {
       document.body.style.overflow = prevOverflow;
+      releaseLock();
     };
-  }, [shouldRender]);
+  }, [shouldRender, lockBodyScroll]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -240,6 +244,7 @@ export function ProductZoomModal({
 
   return (
     <div
+      data-lenis-prevent
       className={`fixed inset-0 z-[60] bg-theme-bg/96 backdrop-blur-sm text-theme-text flex flex-col select-none transition-colors duration-300 ${
         isClosing ? 'animate-zoom-out' : 'animate-zoom-in'
       }`}
@@ -248,18 +253,18 @@ export function ProductZoomModal({
       aria-label={`Zoom preview for ${product.name}`}
     >
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-theme-border bg-theme-surface transition-colors duration-300">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-theme-border bg-theme-surface transition-colors duration-300">
+        <div className="min-w-0 flex-1 sm:flex-initial">
           <p className="font-display text-sm sm:text-base font-bold tracking-wide truncate text-theme-text">
             {product.name}
           </p>
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-theme-muted">
+          <p className="font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.16em] text-theme-muted truncate">
             {colorName ? `${colorName} · ` : ''}
             {isEditorialCustom ? 'Editorial Detail' : side === 'front' ? 'Front View' : 'Back View'}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-3 w-full sm:w-auto">
           {/* Front / Back Switcher */}
           {backAvailable && (
             <div className="inline-flex border border-theme-border-strong">
@@ -267,7 +272,7 @@ export function ProductZoomModal({
                 type="button"
                 onClick={() => onChangeSide('front')}
                 aria-pressed={side === 'front'}
-                className={`h-9 px-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-300 ${
+                className={`h-9 px-2.5 sm:px-3 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.14em] transition-colors duration-300 ${
                   side === 'front'
                     ? 'bg-theme-accent text-theme-accent-fg font-semibold'
                     : 'text-theme-muted hover:text-theme-text'
@@ -279,7 +284,7 @@ export function ProductZoomModal({
                 type="button"
                 onClick={() => onChangeSide('back')}
                 aria-pressed={side === 'back'}
-                className={`h-9 px-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-300 ${
+                className={`h-9 px-2.5 sm:px-3 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.14em] transition-colors duration-300 ${
                   side === 'back'
                     ? 'bg-theme-accent text-theme-accent-fg font-semibold'
                     : 'text-theme-muted hover:text-theme-text'
@@ -297,13 +302,13 @@ export function ProductZoomModal({
               onClick={() => applyZoom(scale - 0.6)}
               disabled={scale <= MIN_ZOOM}
               aria-label="Zoom out"
-              className="h-9 w-9 flex items-center justify-center text-theme-text hover:bg-theme-surface-hover disabled:opacity-35 transition-colors"
+              className="h-9 w-8 sm:w-9 flex items-center justify-center text-theme-text hover:bg-theme-surface-hover disabled:opacity-35 transition-colors"
             >
               <Minus className="h-4 w-4" />
             </button>
             <span
               data-testid="zoom-level-readout"
-              className="w-12 text-center font-mono text-xs tabular-nums text-theme-text-secondary"
+              className="w-10 sm:w-12 text-center font-mono text-[11px] sm:text-xs tabular-nums text-theme-text-secondary"
             >
               {Math.round(scale * 100)}%
             </span>
@@ -312,7 +317,7 @@ export function ProductZoomModal({
               onClick={() => applyZoom(scale + 0.6)}
               disabled={scale >= MAX_ZOOM}
               aria-label="Zoom in"
-              className="h-9 w-9 flex items-center justify-center text-theme-text hover:bg-theme-surface-hover disabled:opacity-35 transition-colors"
+              className="h-9 w-8 sm:w-9 flex items-center justify-center text-theme-text hover:bg-theme-surface-hover disabled:opacity-35 transition-colors"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -321,7 +326,7 @@ export function ProductZoomModal({
                 type="button"
                 onClick={resetTransform}
                 aria-label="Reset zoom"
-                className="h-9 px-2.5 border-l border-theme-border-strong flex items-center justify-center text-theme-muted hover:text-theme-text hover:bg-theme-surface-hover transition-colors"
+                className="h-9 px-2 sm:px-2.5 border-l border-theme-border-strong flex items-center justify-center text-theme-muted hover:text-theme-text hover:bg-theme-surface-hover transition-colors"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
@@ -332,7 +337,7 @@ export function ProductZoomModal({
             type="button"
             onClick={onClose}
             aria-label="Close zoom preview"
-            className="h-9 px-3 border border-theme-accent bg-theme-accent text-theme-accent-fg hover:bg-theme-accent-hover transition-colors duration-300 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em]"
+            className="h-9 px-2.5 sm:px-3 border border-theme-accent bg-theme-accent text-theme-accent-fg hover:bg-theme-accent-hover transition-colors duration-300 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em]"
           >
             <X className="h-4 w-4" />
             <span className="hidden sm:inline">Close</span>
@@ -342,7 +347,7 @@ export function ProductZoomModal({
 
       {/* Main Zoomable Stage */}
       <div
-        className="flex-1 flex items-center justify-center p-4 sm:p-8 overflow-hidden"
+        className="flex-1 flex items-center justify-center p-3 sm:p-8 overflow-hidden"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
@@ -357,7 +362,7 @@ export function ProductZoomModal({
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
           data-zoom-scale={scale}
-          className={`relative aspect-square w-full max-w-[min(86vw,70vh)] bg-theme-studio overflow-hidden border border-theme-border shadow-2xl touch-none transition-colors duration-300 ${
+          className={`relative aspect-square w-full max-w-[min(92vw,62dvh)] sm:max-w-[min(86vw,70vh)] bg-theme-studio overflow-hidden border border-theme-border shadow-2xl touch-none transition-colors duration-300 ${
             scale > 1
               ? isDragging
                 ? 'cursor-grabbing'
@@ -387,9 +392,10 @@ export function ProductZoomModal({
       </div>
 
       {/* Bottom Gesture Hint */}
-      <div className="px-4 py-3 text-center border-t border-theme-border bg-theme-surface transition-colors duration-300">
-        <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-theme-muted">
-          Click or pinch to zoom · Drag to pan when zoomed · Press ESC to close
+      <div className="px-3 sm:px-4 py-2.5 sm:py-3 text-center border-t border-theme-border bg-theme-surface transition-colors duration-300">
+        <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.18em] text-theme-muted">
+          <span className="sm:hidden">Tap or pinch to zoom · Drag to pan</span>
+          <span className="hidden sm:inline">Click or pinch to zoom · Drag to pan when zoomed · Press ESC to close</span>
         </p>
       </div>
     </div>
