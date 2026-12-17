@@ -79,14 +79,18 @@ export function AboutPage() {
       {/* Editorial Storytelling Split */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
-          <div className="lg:col-span-6 aspect-[4/3] bg-theme-studio overflow-hidden transition-colors duration-300">
+          <div className="lg:col-span-6 w-full max-w-[460px] lg:max-w-[500px] mx-auto aspect-[3/4] bg-theme-studio overflow-hidden transition-colors duration-300">
             <img
               src={BRAND_INFO.editorialArrivalsImage}
-              alt="TWINS FASHION editorial streetwear look"
+              alt="TWINS FASHION Men's Style editorial magazine lookbook"
+              width={735}
+              height={1041}
               loading="lazy"
               decoding="async"
+              draggable={false}
+              data-protected-media="true"
               referrerPolicy="no-referrer"
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover object-top"
             />
           </div>
 
@@ -105,7 +109,7 @@ export function AboutPage() {
                 <span className="block text-[11px] uppercase tracking-[0.16em] text-theme-muted">
                   Location
                 </span>
-                <span className="mt-1 block font-medium text-theme-text">
+                <span className="mt-1 block font-medium text-theme-text select-text">
                   {BRAND_INFO.address}
                 </span>
               </div>
@@ -113,7 +117,7 @@ export function AboutPage() {
                 <span className="block text-[11px] uppercase tracking-[0.16em] text-theme-muted">
                   Direct Contact
                 </span>
-                <span className="mt-1 block font-mono font-medium text-theme-text">
+                <span className="mt-1 block font-mono font-medium text-theme-text select-text">
                   {BRAND_INFO.phoneDisplay}
                 </span>
               </div>

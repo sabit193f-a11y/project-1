@@ -99,7 +99,7 @@ export function CartDrawer() {
                   <button
                     type="button"
                     onClick={() => navigateTo('product', { productSlug: item.slug })}
-                    className="h-20 w-16 sm:h-24 sm:w-20 shrink-0 bg-theme-studio overflow-hidden"
+                    className="h-20 w-20 sm:h-24 sm:w-20 shrink-0 bg-theme-studio overflow-hidden"
                     aria-label={`View ${item.name}`}
                   >
                     <ProductVisual
@@ -113,11 +113,16 @@ export function CartDrawer() {
 
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
+                      <div className="min-w-0 select-text">
                         <button
                           type="button"
-                          onClick={() => navigateTo('product', { productSlug: item.slug })}
-                          className="font-display text-sm font-semibold text-theme-text text-left hover:underline leading-snug line-clamp-2"
+                          onClick={() => {
+                            if (typeof window !== 'undefined' && window.getSelection()?.toString().trim()) {
+                              return;
+                            }
+                            navigateTo('product', { productSlug: item.slug });
+                          }}
+                          className="font-display text-sm font-semibold text-theme-text text-left hover:underline leading-snug line-clamp-2 select-text"
                         >
                           {item.name}
                         </button>
@@ -130,7 +135,7 @@ export function CartDrawer() {
                         type="button"
                         onClick={() => removeFromCart(item.key)}
                         aria-label={`Remove ${item.name} (${item.size}) from bag`}
-                        className="h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center text-theme-muted hover:text-theme-danger transition-colors shrink-0"
+                        className="h-10 w-10 sm:h-8 sm:w-8 flex items-center justify-center text-theme-muted hover:text-theme-danger transition-colors shrink-0"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -142,9 +147,9 @@ export function CartDrawer() {
                           type="button"
                           onClick={() => updateQuantity(item.key, -1)}
                           aria-label={`Decrease quantity for ${item.name}`}
-                          className="h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
+                          className="h-10 w-10 sm:h-8 sm:w-8 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
                         >
-                          <Minus className="h-3 w-3" />
+                          <Minus className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                         </button>
                         <span className="w-8 text-center font-mono text-xs tabular-nums">
                           {item.quantity}
@@ -153,13 +158,13 @@ export function CartDrawer() {
                           type="button"
                           onClick={() => updateQuantity(item.key, 1)}
                           aria-label={`Increase quantity for ${item.name}`}
-                          className="h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
+                          className="h-10 w-10 sm:h-8 sm:w-8 flex items-center justify-center hover:bg-theme-surface-hover transition-colors"
                         >
-                          <Plus className="h-3 w-3" />
+                          <Plus className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                         </button>
                       </div>
 
-                      <span className="font-mono text-sm font-semibold text-theme-text tabular-nums">
+                      <span className="font-mono text-sm font-semibold text-theme-text tabular-nums select-text">
                         {formatBDT(item.price * item.quantity)}
                       </span>
                     </div>
@@ -173,7 +178,7 @@ export function CartDrawer() {
         {/* Footer Totals & Checkout CTA */}
         {cart.length > 0 && (
           <div className="border-t border-theme-border bg-theme-surface-alt px-4 sm:px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:py-5 space-y-3.5 sm:space-y-4 transition-colors duration-300">
-            <div className="space-y-1.5 text-sm">
+            <div className="space-y-1.5 text-sm select-text">
               <div className="flex items-center justify-between text-theme-muted">
                 <span>Subtotal</span>
                 <span className="font-mono tabular-nums text-theme-text">

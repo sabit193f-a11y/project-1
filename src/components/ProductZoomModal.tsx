@@ -385,6 +385,7 @@ export function ProductZoomModal({
               side={isEditorialCustom ? 'front' : side}
               colorName={colorName}
               loading="eager"
+              imageClassName={`object-cover ${product.imagePosition || 'object-center'}`}
               disableHoverZoom
             />
           </div>

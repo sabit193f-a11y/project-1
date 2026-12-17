@@ -22,6 +22,7 @@ export function ProductDetailPage() {
     setIsCartOpen,
     toggleWishlist,
     isWishlisted,
+    scrollByOffset,
   } = useStore();
 
   const product = useMemo(
@@ -75,10 +76,7 @@ export function ProductDetailPage() {
     const topClearance = Math.min(340, Math.round(window.innerHeight * 0.36)) + 96;
     const bottomClearance = window.innerHeight - 76;
     if (rect.top < topClearance || rect.bottom > bottomClearance) {
-      window.scrollBy({
-        top: rect.top - topClearance - 12,
-        behavior: 'smooth',
-      });
+      scrollByOffset(rect.top - topClearance - 12);
     }
   };
 
@@ -120,8 +118,9 @@ export function ProductDetailPage() {
             <span className="truncate">Back to {product.category}</span>
           </button>
 
-          <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-theme-muted shrink-0">
+          <span className="hidden sm:inline font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-theme-muted shrink-0">
             {product.category}
+            {product.subcategory ? ` / ${product.subcategory}` : ''}
           </span>
         </div>
 
@@ -197,7 +196,12 @@ export function ProductDetailPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:pb-0 sm:grid sm:grid-cols-4 sm:gap-3">
+            <div
+              data-lenis-prevent-horizontal
+              className={`${
+                !backAvailable && extraEditorialShots.length === 0 ? 'hidden sm:grid' : 'flex'
+              } items-center gap-2 overflow-x-auto overscroll-x-contain pb-0.5 sm:pb-0 sm:grid sm:grid-cols-4 sm:gap-3`}
+            >
               <button
                 type="button"
                 onClick={() => {
@@ -213,82 +217,85 @@ export function ProductDetailPage() {
                     : 'border-theme-border opacity-75 hover:opacity-100'
                 }`}
               >
-                <ProductVisual
-                  src={frontSrc}
-                  alt={`${product.name} front thumbnail`}
-                  title={product.name}
-                  variant={product.visualVariant}
-                  side="front"
-                  colorName={selectedColor}
-                  loading="eager"
-                  disableHoverZoom
-                />
-                <span className="pointer-events-none absolute bottom-1 left-1 sm:bottom-1.5 sm:left-1.5 bg-theme-overlay text-theme-text px-1 sm:px-1.5 py-0.5 font-mono text-[8px] sm:text-[9px] font-semibold tracking-[0.1em] sm:tracking-[0.12em] uppercase transition-colors duration-300">
-                  FRONT
-                </span>
-              </button>
-
-              {backAvailable && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (activeImageIndex !== 0) setHasSwitchedGallery(true);
-                    setActiveImageIndex(0);
-                    setPreviewSide('back');
-                  }}
-                  aria-label={`Show back view of ${product.name}`}
-                  aria-pressed={activeImageIndex === 0 && previewSide === 'back'}
-                  className={`relative w-14 h-14 shrink-0 sm:w-auto sm:h-auto sm:aspect-square bg-theme-studio overflow-hidden border transition-colors duration-300 ${
-                    activeImageIndex === 0 && previewSide === 'back'
-                      ? 'border-theme-text ring-1 ring-theme-text'
-                      : 'border-theme-border opacity-75 hover:opacity-100'
-                  }`}
-                >
-                  <ProductVisual
-                    src={backSrc || ''}
-                    alt={`${product.name} back thumbnail`}
-                    title={product.name}
-                    variant={product.visualVariant}
-                    side="back"
-                    colorName={selectedColor}
-                    loading="eager"
-                    disableHoverZoom
-                  />
-                  <span className="pointer-events-none absolute bottom-1 left-1 sm:bottom-1.5 sm:left-1.5 bg-theme-overlay text-theme-text px-1 sm:px-1.5 py-0.5 font-mono text-[8px] sm:text-[9px] font-semibold tracking-[0.1em] sm:tracking-[0.12em] uppercase transition-colors duration-300">
-                    BACK
-                  </span>
-                </button>
-              )}
-
-              {extraEditorialShots.map((imgSrc, idx) => {
-                const galleryIdx = idx + 1;
-                return (
-                  <button
-                    key={`${imgSrc}-${galleryIdx}`}
-                    type="button"
-                    onClick={() => {
-                      setHasSwitchedGallery(true);
-                      setActiveImageIndex(galleryIdx);
-                    }}
-                    aria-label={`Show editorial image ${galleryIdx} of ${product.name}`}
-                    aria-pressed={activeImageIndex === galleryIdx}
-                    className={`w-14 h-14 shrink-0 sm:w-auto sm:h-auto sm:aspect-square bg-theme-studio overflow-hidden border transition-colors duration-300 ${
-                      activeImageIndex === galleryIdx
-                        ? 'border-theme-text ring-1 ring-theme-text'
-                        : 'border-theme-border opacity-75 hover:opacity-100'
-                    }`}
-                  >
                     <ProductVisual
-                      src={imgSrc}
-                      alt={`${product.name} thumbnail ${galleryIdx + 1}`}
+                      src={frontSrc}
+                      alt={`${product.name} front thumbnail`}
                       title={product.name}
-                      variant="photo"
+                      variant={product.visualVariant}
+                      side="front"
+                      colorName={selectedColor}
+                      loading="eager"
+                      imageClassName={`object-cover ${product.imagePosition || 'object-center'}`}
                       disableHoverZoom
                     />
+                    <span className="pointer-events-none absolute bottom-1 left-1 sm:bottom-1.5 sm:left-1.5 bg-theme-overlay text-theme-text px-1 sm:px-1.5 py-0.5 font-mono text-[8px] sm:text-[9px] font-semibold tracking-[0.1em] sm:tracking-[0.12em] uppercase transition-colors duration-300">
+                      FRONT
+                    </span>
                   </button>
-                );
-              })}
-            </div>
+
+                  {backAvailable && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (activeImageIndex !== 0) setHasSwitchedGallery(true);
+                        setActiveImageIndex(0);
+                        setPreviewSide('back');
+                      }}
+                      aria-label={`Show back view of ${product.name}`}
+                      aria-pressed={activeImageIndex === 0 && previewSide === 'back'}
+                      className={`relative w-14 h-14 shrink-0 sm:w-auto sm:h-auto sm:aspect-square bg-theme-studio overflow-hidden border transition-colors duration-300 ${
+                        activeImageIndex === 0 && previewSide === 'back'
+                          ? 'border-theme-text ring-1 ring-theme-text'
+                          : 'border-theme-border opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      <ProductVisual
+                        src={backSrc || ''}
+                        alt={`${product.name} back thumbnail`}
+                        title={product.name}
+                        variant={product.visualVariant}
+                        side="back"
+                        colorName={selectedColor}
+                        loading="eager"
+                        imageClassName={`object-cover ${product.imagePosition || 'object-center'}`}
+                        disableHoverZoom
+                      />
+                      <span className="pointer-events-none absolute bottom-1 left-1 sm:bottom-1.5 sm:left-1.5 bg-theme-overlay text-theme-text px-1 sm:px-1.5 py-0.5 font-mono text-[8px] sm:text-[9px] font-semibold tracking-[0.1em] sm:tracking-[0.12em] uppercase transition-colors duration-300">
+                        BACK
+                      </span>
+                    </button>
+                  )}
+
+                  {extraEditorialShots.map((imgSrc, idx) => {
+                    const galleryIdx = idx + 1;
+                    return (
+                      <button
+                        key={`${imgSrc}-${galleryIdx}`}
+                        type="button"
+                        onClick={() => {
+                          setHasSwitchedGallery(true);
+                          setActiveImageIndex(galleryIdx);
+                        }}
+                        aria-label={`Show editorial image ${galleryIdx} of ${product.name}`}
+                        aria-pressed={activeImageIndex === galleryIdx}
+                        className={`w-14 h-14 shrink-0 sm:w-auto sm:h-auto sm:aspect-square bg-theme-studio overflow-hidden border transition-colors duration-300 ${
+                          activeImageIndex === galleryIdx
+                            ? 'border-theme-text ring-1 ring-theme-text'
+                            : 'border-theme-border opacity-75 hover:opacity-100'
+                        }`}
+                      >
+                        <ProductVisual
+                          src={imgSrc}
+                          alt={`${product.name} thumbnail ${galleryIdx + 1}`}
+                          title={product.name}
+                          variant="photo"
+                          imageClassName={`object-cover ${product.imagePosition || 'object-center'}`}
+                          disableHoverZoom
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
           </div>
 
           {/* Purchase Module */}
@@ -298,8 +305,9 @@ export function ProductDetailPage() {
               <div>
                 <p className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.2em] text-theme-muted">
                   TWINS FASHION · {product.category}
+                  {product.subcategory ? ` · ${product.subcategory}` : ''}
                 </p>
-                <h1 className="mt-1 sm:mt-2 font-display text-lg sm:text-3xl font-extrabold tracking-tight text-theme-text leading-tight">
+                <h1 className="mt-1 sm:mt-2 font-display text-lg sm:text-3xl font-extrabold tracking-tight text-theme-text leading-tight select-text">
                   {product.name}
                 </h1>
               </div>
@@ -319,7 +327,7 @@ export function ProductDetailPage() {
             </div>
 
             {/* 2. Price */}
-            <div className="order-2 sm:order-2 mt-2.5 sm:mt-4 flex items-baseline gap-2.5 sm:gap-3 font-mono tabular-nums">
+            <div className="order-2 sm:order-2 mt-2.5 sm:mt-4 flex items-baseline gap-2.5 sm:gap-3 font-mono tabular-nums select-text">
               <span className="text-xl sm:text-2xl font-bold text-theme-text">
                 {formatBDT(product.price)}
               </span>
@@ -338,7 +346,7 @@ export function ProductDetailPage() {
             </div>
 
             {/* 3 on Desktop / 8 on Mobile: Description */}
-            <p className="order-8 sm:order-3 mt-5 pt-4 border-t border-theme-border sm:mt-5 sm:pt-0 sm:border-t-0 text-sm text-theme-text-secondary leading-relaxed">
+            <p className="order-8 sm:order-3 mt-5 pt-4 border-t border-theme-border sm:mt-5 sm:pt-0 sm:border-t-0 text-sm text-theme-text-secondary leading-relaxed select-text">
               {product.description}
             </p>
 
@@ -348,7 +356,7 @@ export function ProductDetailPage() {
                 <span className="block uppercase tracking-[0.14em] text-theme-muted">
                   Fabric
                 </span>
-                <span className="mt-1 block font-medium text-theme-text">
+                <span className="mt-1 block font-medium text-theme-text select-text">
                   {product.fabric}
                 </span>
               </div>
@@ -356,7 +364,7 @@ export function ProductDetailPage() {
                 <span className="block uppercase tracking-[0.14em] text-theme-muted">
                   Fit
                 </span>
-                <span className="mt-1 block font-medium text-theme-text">
+                <span className="mt-1 block font-medium text-theme-text select-text">
                   {product.fit}
                 </span>
               </div>
@@ -364,7 +372,7 @@ export function ProductDetailPage() {
 
             {/* 5 on Desktop / 3 on Mobile: Color Selector */}
             <div className="order-3 sm:order-5 mt-3.5 pt-3.5 sm:mt-6 sm:pt-5 border-t border-theme-border">
-              <span className="block text-xs uppercase tracking-[0.16em] text-theme-muted mb-2 sm:mb-2.5">
+              <span className="block text-xs uppercase tracking-[0.16em] text-theme-muted mb-2 sm:mb-2.5 select-text">
                 Color: <strong className="text-theme-text">{selectedColor}</strong>
               </span>
               <div className="flex flex-wrap gap-2">
@@ -379,7 +387,7 @@ export function ProductDetailPage() {
                         setActiveImageIndex(0);
                       }}
                       aria-pressed={active}
-                      className={`inline-flex items-center gap-2 min-h-[40px] sm:min-h-0 px-3 sm:px-3.5 py-2 text-xs font-medium border transition-colors duration-300 ${
+                      className={`inline-flex items-center gap-2 min-h-[40px] sm:min-h-0 px-3 sm:px-3.5 py-2 text-xs font-medium border transition-colors duration-300 select-text ${
                         active
                           ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
                           : 'bg-theme-input text-theme-text border-theme-border-strong hover:border-theme-text'
@@ -403,7 +411,7 @@ export function ProductDetailPage() {
                   <span className="text-xs uppercase tracking-[0.16em] text-theme-muted">
                     Size <span className="text-theme-danger">*</span>
                   </span>
-                  <span className="text-xs text-theme-muted">
+                  <span className="text-xs text-theme-muted select-text">
                     {selectedSize ? `Selected: ${selectedSize}` : 'Required'}
                   </span>
                 </div>
@@ -420,7 +428,7 @@ export function ProductDetailPage() {
                           setValidationError(null);
                         }}
                         aria-pressed={active}
-                        className={`h-11 font-mono text-xs font-semibold border transition-colors duration-300 ${
+                        className={`h-11 font-mono text-xs font-semibold border transition-colors duration-300 select-text ${
                           active
                             ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
                             : 'bg-theme-input text-theme-text border-theme-border-strong hover:border-theme-text'
@@ -519,7 +527,7 @@ export function ProductDetailPage() {
         className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-theme-surface/96 backdrop-blur-md border-t border-theme-border px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_-6px_24px_rgba(0,0,0,0.45)] transition-colors duration-300"
       >
         <div className="flex items-center justify-between gap-2.5">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 select-text">
             <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-theme-muted truncate">
               {selectedColor}
               {product.requiresSize ? ` · ${selectedSize || 'Pick Size'}` : ''}

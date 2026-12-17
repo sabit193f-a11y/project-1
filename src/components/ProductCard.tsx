@@ -60,6 +60,7 @@ export function ProductCard({ product }: ProductCardProps) {
             variant={product.visualVariant}
             colorName={selectedColor}
             loading="lazy"
+            imageClassName={`object-cover ${product.imagePosition || 'object-center'}`}
           />
         </button>
 
@@ -70,13 +71,13 @@ export function ProductCard({ product }: ProductCardProps) {
           </span>
         )}
 
-        {/* Top-right action icons */}
+        {/* Top-right action icons (on mobile only keep Wishlist to avoid image clutter; desktop keeps both) */}
         <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 flex flex-col gap-1 sm:gap-1.5">
           <button
             type="button"
             onClick={() => toggleWishlist(product.id)}
             aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-            className={`h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center transition-colors duration-300 border ${
+            className={`h-9 w-9 flex items-center justify-center transition-colors duration-300 border ${
               wishlisted
                 ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
                 : 'bg-theme-overlay text-theme-text border-theme-border hover:bg-theme-accent hover:text-theme-accent-fg hover:border-theme-accent'
@@ -89,9 +90,9 @@ export function ProductCard({ product }: ProductCardProps) {
             type="button"
             onClick={() => openQuickView(product)}
             aria-label={`Quick view ${product.name}`}
-            className="h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center bg-theme-overlay text-theme-text border border-theme-border hover:bg-theme-accent hover:text-theme-accent-fg hover:border-theme-accent transition-colors duration-300"
+            className="hidden sm:flex h-9 w-9 items-center justify-center bg-theme-overlay text-theme-text border border-theme-border hover:bg-theme-accent hover:text-theme-accent-fg hover:border-theme-accent transition-colors duration-300"
           >
-            <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} />
+            <Eye className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
       </div>
@@ -99,24 +100,29 @@ export function ProductCard({ product }: ProductCardProps) {
       {/* Product Metadata & Contiguous Quick-Select Purchase Strip */}
       <div className="flex flex-1 flex-col justify-between p-2.5 sm:p-5">
         <div>
-          <div className="flex items-center justify-between gap-1.5 sm:gap-2 h-4 text-[9.5px] sm:text-[11px] uppercase tracking-[0.06em] sm:tracking-[0.12em] text-theme-muted transition-colors duration-300">
+          <div className="hidden sm:flex items-center justify-between gap-2 h-4 text-[11px] uppercase tracking-[0.12em] text-theme-muted transition-colors duration-300">
             <span className="truncate">{product.category}</span>
-            <span className="truncate text-right shrink-0 max-w-[48%]">{selectedColor}</span>
+            <span className="truncate text-right shrink-0 max-w-[48%] select-text">{selectedColor}</span>
           </div>
 
-          <h3 className="mt-1 sm:mt-1.5 font-display text-[13px] sm:text-base font-semibold text-theme-text leading-snug line-clamp-1 transition-colors duration-300">
+          <h3 className="mt-0.5 sm:mt-1.5 font-display text-[13px] sm:text-base font-semibold text-theme-text leading-snug line-clamp-2 sm:line-clamp-1 select-text transition-colors duration-300">
             <button
               type="button"
-              onClick={() => navigateTo('product', { productSlug: product.slug })}
-              className="text-left hover:underline underline-offset-4 truncate block w-full"
+              onClick={() => {
+                if (typeof window !== 'undefined' && window.getSelection()?.toString().trim()) {
+                  return;
+                }
+                navigateTo('product', { productSlug: product.slug });
+              }}
+              className="text-left hover:underline underline-offset-4 sm:truncate block w-full select-text"
             >
               {product.name}
             </button>
           </h3>
 
-          <div className="mt-1.5 sm:mt-2 flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-            <div className="flex items-baseline gap-1.5 sm:gap-2.5 font-mono tabular-nums">
-              <span className="text-[13px] sm:text-[15px] font-medium text-theme-text transition-colors duration-300">
+          <div className="mt-1.5 sm:mt-2 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+            <div className="flex items-baseline gap-1.5 sm:gap-2.5 font-mono tabular-nums select-text">
+              <span className="text-[13px] sm:text-[15px] font-semibold sm:font-medium text-theme-text transition-colors duration-300">
                 {formatBDT(product.price)}
               </span>
               {product.originalPrice && product.originalPrice > product.price && (
@@ -142,7 +148,7 @@ export function ProductCard({ product }: ProductCardProps) {
                       title={color.name}
                       aria-label={`Select color ${color.name} for ${product.name}`}
                       aria-pressed={active}
-                      className={`h-3.5 w-3.5 sm:h-4 sm:w-4 rounded-full border transition-transform ${
+                      className={`h-4 w-4 rounded-full border transition-transform ${
                         active
                           ? 'border-theme-text ring-1 ring-theme-text ring-offset-1 ring-offset-theme-surface scale-110'
                           : 'border-theme-border-strong hover:scale-110'
@@ -156,14 +162,23 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
         </div>
 
-        {/* Size Selection + Add to Cart */}
-        <div className="mt-3 sm:mt-4 pt-2.5 sm:pt-3.5 border-t border-theme-border space-y-2 sm:space-y-2.5 transition-colors duration-300">
+        {/* Mobile: Single Clean Action -> Quick Shop Bottom Sheet; Desktop (sm+): Inline Size + Add to Cart */}
+        <div className="mt-2.5 sm:mt-4 pt-2 sm:pt-3.5 border-t border-theme-border space-y-2 sm:space-y-2.5 transition-colors duration-300">
+          <button
+            type="button"
+            onClick={() => openQuickView(product)}
+            className="sm:hidden w-full h-10 bg-theme-accent text-theme-accent-fg text-[10.5px] font-semibold tracking-[0.12em] uppercase flex items-center justify-center gap-1.5 hover:bg-theme-accent-hover transition-colors duration-300 whitespace-nowrap"
+          >
+            <ShoppingBag className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+            ADD TO CART
+          </button>
+
           {product.requiresSize && (
-            <div className="flex items-center justify-between gap-1.5">
-              <span className="hidden sm:inline text-[11px] uppercase tracking-[0.12em] text-theme-muted transition-colors duration-300">
+            <div className="hidden sm:flex items-center justify-between gap-1.5">
+              <span className="text-[11px] uppercase tracking-[0.12em] text-theme-muted transition-colors duration-300">
                 Size
               </span>
-              <div className="grid grid-cols-4 w-full sm:w-auto sm:flex items-center gap-1" role="group" aria-label={`Select size for ${product.name}`}>
+              <div className="flex items-center gap-1" role="group" aria-label={`Select size for ${product.name}`}>
                 {product.sizes.map((size) => {
                   const active = selectedSize === size;
                   return (
@@ -175,7 +190,7 @@ export function ProductCard({ product }: ProductCardProps) {
                         setSizePrompt(null);
                       }}
                       aria-pressed={active}
-                      className={`h-8 sm:h-7 sm:min-w-[28px] px-0 sm:px-1.5 text-[10px] sm:text-[11px] font-mono font-medium transition-colors duration-300 border ${
+                      className={`h-7 min-w-[28px] px-1.5 text-[11px] font-mono font-medium transition-colors duration-300 border select-text ${
                         active
                           ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
                           : 'bg-transparent text-theme-text border-theme-border-strong hover:border-theme-text'
@@ -190,7 +205,7 @@ export function ProductCard({ product }: ProductCardProps) {
           )}
 
           {sizePrompt && (
-            <p className="text-[10.5px] sm:text-[11px] text-theme-danger font-medium animate-section-fade" role="alert">
+            <p className="hidden sm:block text-[11px] text-theme-danger font-medium animate-section-fade" role="alert">
               {sizePrompt} before adding to bag.
             </p>
           )}
@@ -198,7 +213,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <button
             type="button"
             onClick={handleQuickAdd}
-            className="w-full h-10 bg-theme-accent text-theme-accent-fg text-[10.5px] sm:text-xs font-medium tracking-[0.1em] sm:tracking-[0.16em] uppercase flex items-center justify-center gap-1.5 sm:gap-2 hover:bg-theme-accent-hover transition-colors duration-300 whitespace-nowrap"
+            className="hidden sm:flex w-full h-10 bg-theme-accent text-theme-accent-fg text-xs font-medium tracking-[0.16em] uppercase items-center justify-center gap-2 hover:bg-theme-accent-hover transition-colors duration-300 whitespace-nowrap"
           >
             <ShoppingBag className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
             ADD TO CART

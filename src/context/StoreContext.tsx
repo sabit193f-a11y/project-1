@@ -100,6 +100,7 @@ interface StoreContextValue {
   toggleTheme: () => void;
 
   lockBodyScroll: () => () => void;
+  scrollByOffset: (deltaY: number) => void;
 }
 
 const StoreContext = createContext<StoreContextValue | undefined>(undefined);
@@ -247,7 +248,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     Boolean(quickViewProduct) ||
     externalScrollLocks > 0;
 
-  const { scrollToTop } = useSmoothScroll({
+  const { scrollToTop, scrollByOffset } = useSmoothScroll({
     paused: isScrollPaused,
     resizeKey: `${page}:${productSlug ?? ''}:${shopCategory}:${shopPriceRange}:${shopSortBy}:${shopSearch}`,
   });
@@ -686,6 +687,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setTheme,
     toggleTheme,
     lockBodyScroll,
+    scrollByOffset,
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

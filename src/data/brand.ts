@@ -17,8 +17,8 @@ export const BRAND_INFO = {
   logoSrc: '/src/assets/images/twins_logo_dark.webp',
   logoLightSrc: '/src/assets/images/twins_logo_light.webp',
   heroImage: '/src/assets/images/twins_hero_streetwear_v2_1797427389296.webp',
-  editorialArrivalsImage: '/src/assets/images/twins_editorial_arrivals_1797426105417.webp',
-  editorialMensImage: '/src/assets/images/twins_mens_shirts_editorial_1797426105344.webp',
+  editorialArrivalsImage: '/assets/aistudio/image_eaf8532c.png',
+  editorialMensImage: '/assets/aistudio/image_f0f60870.png',
   mapEmbedUrl:
     'https://maps.google.com/maps?q=CQQ6%2BMR6%2C+Kishoreganj%2C+Bangladesh&t=&z=15&ie=UTF8&iwloc=&output=embed',
   mapDirectUrl:

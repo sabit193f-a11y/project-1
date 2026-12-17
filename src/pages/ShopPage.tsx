@@ -1,19 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
+import {
+  APPAREL_CATEGORIES,
+  CURATED_CATEGORIES,
+  getParentCategoryForSubcategory,
+  QUICK_FILTER_CATEGORIES,
+} from '../data/categories';
 import { PRODUCTS } from '../data/products';
 import { useStore } from '../context/StoreContext';
 import { useAnimatedVisibility } from '../hooks/useAnimatedVisibility';
-import { FilterCategory, SortOption } from '../types';
-import { filterAndSortProducts } from '../utils/storeLogic';
+import { SortOption } from '../types';
+import { filterAndSortProducts, getCategoryProductCount } from '../utils/storeLogic';
 import { ProductCard } from '../components/ProductCard';
-
-const CATEGORIES: FilterCategory[] = [
-  'All',
-  "Men's Collection",
-  'T-Shirts',
-  'Shirts',
-  'New Arrivals',
-];
 
 const PRICE_RANGES: { id: 'all' | 'under-1500' | '1500-2500' | 'over-2500'; label: string }[] = [
   { id: 'all', label: 'All Prices' },
@@ -133,31 +131,103 @@ export function ShopPage() {
         </div>
       </div>
 
-      {/* Category Filters */}
+      {/* Curated Collections & Highlights */}
       <div>
         <h3 className="font-display text-xs font-bold tracking-[0.18em] uppercase text-theme-text mb-3">
-          Category
+          Collections & Highlights
         </h3>
         <div className="flex flex-col gap-1.5">
-          {CATEGORIES.map((cat) => {
-            const active = shopCategory === cat;
+          {CURATED_CATEGORIES.map((node) => {
+            const active = shopCategory === node.category;
+            const count = getCategoryProductCount(PRODUCTS, node.category);
             return (
               <button
-                key={cat}
+                key={node.id}
                 type="button"
-                onClick={() => {
-                  setShopCategory(cat);
-                  if (inDrawer) setMobileFilterOpen(false);
-                }}
+                onClick={() => setShopCategory(node.category)}
                 aria-pressed={active}
-                className={`w-full text-left px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 text-sm transition-colors duration-300 border ${
+                className={`w-full flex items-center justify-between text-left px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 text-sm transition-colors duration-300 border ${
                   active
                     ? 'bg-theme-accent text-theme-accent-fg border-theme-accent font-medium'
                     : 'bg-theme-surface text-theme-text border-theme-border hover:border-theme-text'
                 }`}
               >
-                {cat}
+                <span>{node.label}</span>
+                <span
+                  className={`font-mono text-[11px] tabular-nums ${
+                    active ? 'text-theme-accent-fg/80' : 'text-theme-muted'
+                  }`}
+                >
+                  {count}
+                </span>
               </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Apparel Categories & Subcategories */}
+      <div>
+        <h3 className="font-display text-xs font-bold tracking-[0.18em] uppercase text-theme-text mb-3">
+          Apparel Categories
+        </h3>
+        <div className="flex flex-col gap-1.5">
+          {APPAREL_CATEGORIES.map((node) => {
+            const active = shopCategory === node.category;
+            const count = getCategoryProductCount(PRODUCTS, node.category);
+            return (
+              <div key={node.id} className="space-y-1">
+                <button
+                  type="button"
+                  onClick={() => setShopCategory(node.category)}
+                  aria-pressed={active}
+                  className={`w-full flex items-center justify-between text-left px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 text-sm transition-colors duration-300 border ${
+                    active
+                      ? 'bg-theme-accent text-theme-accent-fg border-theme-accent font-medium'
+                      : 'bg-theme-surface text-theme-text border-theme-border hover:border-theme-text'
+                  }`}
+                >
+                  <span>{node.label}</span>
+                  <span
+                    className={`font-mono text-[11px] tabular-nums ${
+                      active ? 'text-theme-accent-fg/80' : 'text-theme-muted'
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+
+                {node.subcategories && node.subcategories.length > 0 && (
+                  <div className="pl-3 ml-2 border-l border-theme-border flex flex-col gap-1 py-0.5">
+                    {node.subcategories.map((sub) => {
+                      const subActive = shopCategory === sub.category;
+                      const subCount = getCategoryProductCount(PRODUCTS, sub.category);
+                      return (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() => setShopCategory(sub.category)}
+                          aria-pressed={subActive}
+                          className={`w-full flex items-center justify-between text-left px-2.5 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 text-xs transition-colors duration-300 border ${
+                            subActive
+                              ? 'bg-theme-accent text-theme-accent-fg border-theme-accent font-medium'
+                              : 'bg-theme-surface-alt/40 text-theme-text-secondary border-theme-border hover:border-theme-text hover:text-theme-text'
+                          }`}
+                        >
+                          <span>{sub.label}</span>
+                          <span
+                            className={`font-mono text-[10.5px] tabular-nums ${
+                              subActive ? 'text-theme-accent-fg/80' : 'text-theme-muted'
+                            }`}
+                          >
+                            {subCount}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
@@ -175,10 +245,7 @@ export function ShopPage() {
               <button
                 key={range.id}
                 type="button"
-                onClick={() => {
-                  setShopPriceRange(range.id);
-                  if (inDrawer) setMobileFilterOpen(false);
-                }}
+                onClick={() => setShopPriceRange(range.id)}
                 aria-pressed={active}
                 className={`w-full text-left px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 text-sm transition-colors duration-300 border ${
                   active
@@ -193,7 +260,7 @@ export function ShopPage() {
         </div>
       </div>
 
-      {hasActiveFilters && (
+      {hasActiveFilters && !inDrawer && (
         <button
           type="button"
           onClick={resetFilters}
@@ -209,55 +276,123 @@ export function ShopPage() {
     <div className="bg-theme-bg text-theme-text min-h-[75vh] transition-colors duration-300">
       {/* Page Banner */}
       <div className="bg-theme-banner text-theme-text border-b border-theme-border transition-colors duration-300">
-        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-8 sm:py-14">
-          <p className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.24em] text-theme-muted">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-4 sm:py-14">
+          <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.24em] text-theme-muted">
             TWINS FASHION / STOREFRONT
           </p>
-          <h1 className="mt-1.5 sm:mt-2 font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight uppercase">
+          <h1 className="mt-1 sm:mt-2 font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight uppercase">
             {shopCategory === 'All' ? 'Shop All Styles' : shopCategory}
           </h1>
-          <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-theme-muted max-w-xl">
+          <p className="hidden sm:block mt-2 text-sm text-theme-muted max-w-xl">
             Curated streetwear essentials, heavyweight cotton tees, and tailored everyday layers.
           </p>
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-6 sm:py-12">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-4 sm:py-12">
         {/* Mobile Quick Category Strip */}
-        <div
-          className="lg:hidden flex items-center gap-2 overflow-x-auto pb-3 mb-4 border-b border-theme-border"
-          role="group"
-          aria-label="Quick category filter"
-        >
-          {CATEGORIES.map((cat) => {
-            const active = shopCategory === cat;
+        <div className="lg:hidden mb-3 sm:mb-4 border-b border-theme-border pb-2.5 sm:pb-3 space-y-2">
+          <div
+            data-lenis-prevent-horizontal
+            className="flex items-center gap-2 overflow-x-auto overscroll-x-contain pb-0.5"
+            role="group"
+            aria-label="Quick category filter"
+          >
+            {QUICK_FILTER_CATEGORIES.map((cat) => {
+              const parent = getParentCategoryForSubcategory(shopCategory);
+              const active = shopCategory === cat || parent?.category === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setShopCategory(cat)}
+                  aria-pressed={shopCategory === cat}
+                  className={`h-9 px-3.5 text-[11px] font-medium tracking-[0.12em] uppercase whitespace-nowrap shrink-0 border transition-colors duration-300 ${
+                    active
+                      ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
+                      : 'bg-theme-surface text-theme-text border-theme-border-strong'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+
+          {(() => {
+            const activeParent =
+              getParentCategoryForSubcategory(shopCategory) ||
+              APPAREL_CATEGORIES.find((c) => c.category === shopCategory && c.subcategories?.length);
+            if (!activeParent?.subcategories?.length) return null;
             return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setShopCategory(cat)}
-                aria-pressed={active}
-                className={`h-9 px-3.5 text-[11px] font-medium tracking-[0.12em] uppercase whitespace-nowrap shrink-0 border transition-colors duration-300 ${
-                  active
-                    ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
-                    : 'bg-theme-surface text-theme-text border-theme-border-strong'
-                }`}
+              <div
+                data-lenis-prevent-horizontal
+                className="flex items-center gap-1.5 overflow-x-auto overscroll-x-contain"
+                role="group"
+                aria-label={`${activeParent.label} subcategories`}
               >
-                {cat}
-              </button>
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-theme-muted shrink-0 pr-1">
+                  {activeParent.label}:
+                </span>
+                {activeParent.subcategories.map((sub) => {
+                  const subActive = shopCategory === sub.category;
+                  return (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() =>
+                        setShopCategory(subActive ? activeParent.category : sub.category)
+                      }
+                      aria-pressed={subActive}
+                      className={`h-7 px-2.5 text-[10.5px] font-mono uppercase tracking-[0.08em] whitespace-nowrap shrink-0 border transition-colors ${
+                        subActive
+                          ? 'bg-theme-accent text-theme-accent-fg border-theme-accent font-semibold'
+                          : 'bg-theme-surface-alt text-theme-text-secondary border-theme-border'
+                      }`}
+                    >
+                      {sub.label}
+                    </button>
+                  );
+                })}
+              </div>
             );
-          })}
+          })()}
+
+          {(shopSearch.trim() !== '' || shopPriceRange !== 'all') && (
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              {shopSearch.trim() !== '' && (
+                <button
+                  type="button"
+                  onClick={() => setShopSearch('')}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-theme-surface border border-theme-border text-[10.5px] font-mono text-theme-text"
+                >
+                  <span>&ldquo;{shopSearch.trim()}&rdquo;</span>
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              {shopPriceRange !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => setShopPriceRange('all')}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-theme-surface border border-theme-border text-[10.5px] font-mono text-theme-text"
+                >
+                  <span>{PRICE_RANGES.find((r) => r.id === shopPriceRange)?.label}</span>
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Top Utility Bar: Result Count + Mobile Filter Trigger + Sort */}
-        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-6 mb-5 sm:mb-8 border-b border-theme-border transition-colors duration-300">
-          <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 pb-3.5 sm:pb-6 mb-4 sm:mb-8 border-b border-theme-border transition-colors duration-300">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileFilterOpen(true)}
-              className="lg:hidden h-10 px-3.5 sm:px-4 bg-theme-surface border border-theme-border-strong text-theme-text text-xs font-semibold tracking-[0.14em] uppercase inline-flex items-center gap-2 hover:border-theme-text transition-colors duration-300"
+              className="lg:hidden h-10 px-2.5 sm:px-4 bg-theme-surface border border-theme-border-strong text-theme-text text-[11px] sm:text-xs font-semibold tracking-[0.12em] sm:tracking-[0.14em] uppercase inline-flex items-center gap-1.5 sm:gap-2 hover:border-theme-text transition-colors duration-300"
             >
-              <SlidersHorizontal className="h-4 w-4" />
+              <SlidersHorizontal className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Filters
             </button>
             <p className="text-xs sm:text-sm text-theme-muted whitespace-nowrap">
@@ -284,7 +419,7 @@ export function ShopPage() {
                 aria-expanded={sortDropdownOpen}
                 aria-labelledby="shop-sort-label shop-sort-select"
                 onClick={() => setSortDropdownOpen((open) => !open)}
-                className="h-10 min-w-[144px] sm:min-w-[168px] px-3 bg-theme-surface border border-theme-border-strong text-xs font-medium text-theme-text hover:border-theme-text focus:border-theme-text focus:outline-none inline-flex items-center justify-between gap-2 transition-colors duration-300"
+                className="h-10 min-w-[126px] sm:min-w-[168px] px-2.5 sm:px-3 bg-theme-surface border border-theme-border-strong text-xs font-medium text-theme-text hover:border-theme-text focus:border-theme-text focus:outline-none inline-flex items-center justify-between gap-1.5 sm:gap-2 transition-colors duration-300"
               >
                 <span className="truncate">{activeSortLabel}</span>
                 <ChevronDown
@@ -385,12 +520,11 @@ export function ShopPage() {
             onClick={() => setMobileFilterOpen(false)}
           />
           <div
-            data-lenis-prevent
-            className={`relative z-10 w-full max-w-[88vw] sm:max-w-xs bg-theme-bg text-theme-text h-full p-5 sm:p-6 overflow-y-auto overscroll-contain shadow-2xl border-l border-theme-border transition-colors duration-300 ${
+            className={`relative z-10 w-full max-w-[88vw] sm:max-w-xs bg-theme-bg text-theme-text h-full flex flex-col shadow-2xl border-l border-theme-border transition-colors duration-300 ${
               isMobileFilterClosing ? 'animate-drawer-out' : 'animate-drawer-in'
             }`}
           >
-            <div className="flex items-center justify-between pb-4 mb-6 border-b border-theme-border">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-theme-border shrink-0">
               <h2 className="font-display text-sm font-bold tracking-[0.18em] uppercase">
                 Filter & Search
               </h2>
@@ -398,12 +532,35 @@ export function ShopPage() {
                 type="button"
                 onClick={() => setMobileFilterOpen(false)}
                 aria-label="Close filters"
-                className="h-11 w-11 sm:h-10 sm:w-10 flex items-center justify-center text-theme-text"
+                className="h-11 w-11 flex items-center justify-center text-theme-text"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            {renderFilterControls(true)}
+            <div
+              data-lenis-prevent
+              className="flex-1 overflow-y-auto overscroll-contain p-5"
+            >
+              {renderFilterControls(true)}
+            </div>
+            <div className="shrink-0 border-t border-theme-border bg-theme-surface px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] flex items-center gap-2.5">
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="h-11 px-4 border border-theme-border-strong text-theme-text text-[11px] font-semibold tracking-[0.14em] uppercase shrink-0"
+                >
+                  Reset
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setMobileFilterOpen(false)}
+                className="flex-1 h-11 px-4 bg-theme-accent text-theme-accent-fg text-xs font-semibold tracking-[0.16em] uppercase"
+              >
+                Show {filteredProducts.length} {filteredProducts.length === 1 ? 'Item' : 'Items'}
+              </button>
+            </div>
           </div>
         </div>
       )}

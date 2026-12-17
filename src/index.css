@@ -113,11 +113,39 @@ html[data-theme="dark"] {
     scroll-behavior: auto;
   }
 
+  @media (max-width: 767px) {
+    html.lenis {
+      overscroll-behavior-y: contain;
+    }
+  }
+
   body {
     overflow-x: clip;
     background-color: var(--theme-bg);
     color: var(--theme-text);
     transition: background-color 300ms ease, color 300ms ease;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input,
+  textarea,
+  select,
+  [contenteditable="true"],
+  .select-text,
+  .select-text * {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  img,
+  svg[role="img"],
+  [data-protected-media="true"] {
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
   h1, h2, h3, h4, .font-display {

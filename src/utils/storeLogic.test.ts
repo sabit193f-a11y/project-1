@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { BRAND_INFO } from '../data/brand';
+import { ALL_VALID_FILTER_CATEGORIES, CATEGORY_SHOWCASE } from '../data/categories';
 import { PRODUCTS } from '../data/products';
 import {
   addToCartState,
@@ -9,6 +13,7 @@ import {
   calculateCartTotals,
   filterAndSortProducts,
   formatBDT,
+  getCategoryProductCount,
   getPreviewHintLabel,
   getProductSideImage,
   hasProductBackView,
@@ -29,31 +34,31 @@ test('filterAndSortProducts filters by category, search, and sorts by price', ()
     category: 'T-Shirts',
     sortBy: 'price-asc',
   });
-  assert.ok(tshirts.length >= 3);
+  assert.equal(tshirts.length, 18);
   assert.ok(tshirts[0].price <= tshirts[1].price);
 
   const searched = filterAndSortProducts(PRODUCTS, {
-    searchQuery: 'Hoodie',
+    searchQuery: 'Crimson Spider Black Hoodie',
   });
   assert.equal(searched.length, 1);
-  assert.equal(searched[0].name, 'Urban Streetwear Hoodie');
+  assert.equal(searched[0].id, 'tf-044');
 });
 
 test('addToCartState enforces size selection for size-dependent products', () => {
-  const shirt = PRODUCTS[0];
+  const tee = PRODUCTS[0];
   const blocked = addToCartState([], {
-    product: shirt,
+    product: tee,
     size: '',
-    color: shirt.colors[0].name,
+    color: tee.colors[0].name,
     quantity: 1,
   });
   assert.equal(blocked.items.length, 0);
   assert.ok(blocked.error?.includes('select a size'));
 
   const added = addToCartState([], {
-    product: shirt,
+    product: tee,
     size: 'L',
-    color: shirt.colors[0].name,
+    color: tee.colors[0].name,
     quantity: 2,
   });
   assert.equal(added.error, undefined);
@@ -62,8 +67,8 @@ test('addToCartState enforces size selection for size-dependent products', () =>
 });
 
 test('cart quantity updates, removals, and totals calculate accurately', () => {
-  const p1 = PRODUCTS[0]; // 1250
-  const p2 = PRODUCTS[1]; // 1150
+  const p1 = PRODUCTS[0]; // 1350
+  const p2 = PRODUCTS[1]; // 1250
 
   let items = addToCartState([], {
     product: p1,
@@ -82,11 +87,11 @@ test('cart quantity updates, removals, and totals calculate accurately', () => {
   items = updateCartItemQuantity(items, items[0].key, 1); // p1 qty becomes 2
   const totals = calculateCartTotals(items);
   assert.equal(totals.itemCount, 4);
-  assert.equal(totals.subtotal, 1250 * 2 + 1150 * 2);
+  assert.equal(totals.subtotal, 1350 * 2 + 1250 * 2);
 
   items = removeCartItem(items, items[0].key);
   assert.equal(items.length, 1);
-  assert.equal(calculateCartTotals(items).total, 2300);
+  assert.equal(calculateCartTotals(items).total, 2500);
 });
 
 test('validateCheckoutForm rejects incomplete fields and accepts valid data', () => {
@@ -117,7 +122,7 @@ test('buildWhatsAppOrderMessage and URL encode full itemized receipt', () => {
   const { items } = addToCartState([], {
     product: p1,
     size: 'L',
-    color: 'Obsidian Black',
+    color: p1.colors[0].name,
     quantity: 2,
   });
   const totals = calculateCartTotals(items);
@@ -130,51 +135,52 @@ test('buildWhatsAppOrderMessage and URL encode full itemized receipt', () => {
   });
 
   assert.ok(message.includes('Tanvir Ahmed'));
-  assert.ok(message.includes('Classic Oversized Black T-Shirt'));
+  assert.ok(message.includes('Flame Kanji Heritage Oversized Tee'));
   assert.ok(message.includes('Size: L'));
   assert.ok(message.includes('Qty: 2'));
-  assert.ok(message.includes('৳2,500'));
+  assert.ok(message.includes('৳2,700'));
 
   const url = buildWhatsAppOrderUrl('8801350884245', message);
   assert.ok(url.startsWith('https://wa.me/8801350884245?text='));
 });
 
-test('2D product flip helpers toggle front/back and verify authentic back views across catalog', () => {
+test('front/back preview helpers support dedicated back views and cleanly hide missing back views', () => {
   assert.equal(togglePreviewSide('front'), 'back');
   assert.equal(togglePreviewSide('back'), 'front');
   assert.equal(getPreviewHintLabel('front'), 'CLICK TO VIEW BACK');
   assert.equal(getPreviewHintLabel('back'), 'CLICK TO VIEW FRONT');
 
-  for (const product of PRODUCTS) {
-    assert.ok(
-      hasProductBackView(product),
-      `Expected ${product.id} (${product.name}) to provide a dedicated back view`
-    );
-    assert.ok(
-      getProductSideImage(product, 'front'),
-      `Expected ${product.id} to have a front image`
-    );
-  }
+  const kanjiTee = PRODUCTS.find((p) => p.id === 'tf-001')!;
+  assert.equal(hasProductBackView(kanjiTee), true);
+  assert.notEqual(
+    getProductSideImage(kanjiTee, 'front'),
+    getProductSideImage(kanjiTee, 'back')
+  );
 
-  const missingBackProduct = {
-    ...PRODUCTS[0],
-    colors: [{ name: 'Black', hex: '#000000' }],
-    visualVariant: 'photo' as const,
-    backImage: undefined,
-  };
-  assert.equal(hasProductBackView(missingBackProduct), false);
-  assert.equal(getProductSideImage(missingBackProduct, 'back'), null);
+  const singleViewTee = PRODUCTS.find((p) => p.id === 'tf-002')!;
+  assert.equal(hasProductBackView(singleViewTee), false);
+  assert.equal(getProductSideImage(singleViewTee, 'back'), null);
 });
 
-test('color switching resolves distinct front/back images and persists shop filters in URL query params', () => {
-  const hoodie = PRODUCTS.find((p) => p.id === 'tf-006')!;
-  const blackFront = getProductSideImage(hoodie, 'front', 'Charcoal Black');
-  const greyFront = getProductSideImage(hoodie, 'front', 'Ash Grey');
-  const greyBack = getProductSideImage(hoodie, 'back', 'Ash Grey');
-  assert.notEqual(blackFront, greyFront);
-  assert.notEqual(greyFront, greyBack);
-  assert.ok(greyFront?.endsWith('.webp'));
-  assert.ok(greyBack?.endsWith('.webp'));
+test('color switching resolves distinct variant images and persists shop filters in URL query params', () => {
+  const losAngelesPolo = PRODUCTS.find((p) => p.id === 'tf-036')!;
+  const bluePolo = getProductSideImage(losAngelesPolo, 'front', 'Sky Blue / Cream');
+  const mochaPolo = getProductSideImage(losAngelesPolo, 'front', 'Mocha / Cream');
+  assert.notEqual(bluePolo, mochaPolo);
+  assert.ok(bluePolo?.startsWith('/assets/aistudio/'));
+  assert.ok(mochaPolo?.startsWith('/assets/aistudio/'));
+
+  const suedeJacket = PRODUCTS.find((p) => p.id === 'tf-056')!;
+  assert.notEqual(
+    getProductSideImage(suedeJacket, 'front', 'Espresso Suede'),
+    getProductSideImage(suedeJacket, 'front', 'Obsidian Black')
+  );
+
+  const trackPants = PRODUCTS.find((p) => p.id === 'tf-060')!;
+  assert.notEqual(
+    getProductSideImage(trackPants, 'front', 'Obsidian Black'),
+    getProductSideImage(trackPants, 'front', 'Chalk Cream')
+  );
 
   const query = buildShopQueryString({
     category: 'T-Shirts',
@@ -204,32 +210,59 @@ test('color switching resolves distinct front/back images and persists shop filt
   });
 });
 
-test('every product color variant resolves valid front/back views, cart color images, and all price/sort filters round-trip', () => {
+test('all 75 uploaded studio assets are mapped, all demo product paths removed, and cart variant images resolve accurately', () => {
+  const nonProductUploads = new Set(['image_eaf8532c.png', 'image_31deff0b.png']);
+  const uploadedDir = path.resolve(process.cwd(), 'public/assets/aistudio');
+  const uploadedFiles = fs
+    .readdirSync(uploadedDir)
+    .filter((f) => !nonProductUploads.has(f))
+    .sort();
+  assert.equal(uploadedFiles.length, 75);
+
+  assert.equal(BRAND_INFO.editorialArrivalsImage, '/assets/aistudio/image_eaf8532c.png');
+
+  const referencedAssets = new Set<string>();
   for (const product of PRODUCTS) {
+    assert.equal(product.visualVariant, 'photo', `Expected photo variant on ${product.id}`);
+    assert.ok(product.image.startsWith('/assets/aistudio/'), `Unexpected product image on ${product.id}`);
+    assert.ok(!product.image.includes('/src/assets/images/'), `Legacy demo image found on ${product.id}`);
+    referencedAssets.add(path.basename(product.image));
+    if (product.backImage) referencedAssets.add(path.basename(product.backImage));
+    for (const g of product.gallery) {
+      assert.ok(g.startsWith('/assets/aistudio/'), `Legacy gallery image on ${product.id}`);
+      referencedAssets.add(path.basename(g));
+    }
     for (const color of product.colors) {
       const front = getProductSideImage(product, 'front', color.name);
-      assert.ok(front && front.endsWith('.webp'), `Missing front image for ${product.id} (${color.name})`);
-      assert.ok(
-        hasProductBackView(product, color.name),
-        `Missing back view for ${product.id} (${color.name})`
-      );
-      if (product.visualVariant === 'photo' || product.visualVariant === 'graphic-tee') {
-        const back = getProductSideImage(product, 'back', color.name);
-        assert.ok(back && back.endsWith('.webp'), `Missing back photo for ${product.id} (${color.name})`);
-        assert.notEqual(front, back, `Front and back photo must differ for ${product.id} (${color.name})`);
-      }
+      assert.ok(front && front.startsWith('/assets/aistudio/'), `Missing uploaded photo for ${product.id} (${color.name})`);
+      referencedAssets.add(path.basename(front));
+      if (color.backImage) referencedAssets.add(path.basename(color.backImage));
     }
   }
 
-  const whiteTee = PRODUCTS.find((p) => p.id === 'tf-002')!;
-  const stoneCart = addToCartState([], {
-    product: whiteTee,
+  for (const file of uploadedFiles) {
+    assert.ok(referencedAssets.has(file), `Uploaded asset not assigned to any product: ${file}`);
+  }
+
+  // Apparel category showcase cards + New Arrivals showcase must use real /assets/aistudio/ photography
+  for (const card of CATEGORY_SHOWCASE) {
+    if (card.id !== 'showcase-mens') {
+      assert.ok(card.image.startsWith('/assets/aistudio/'), `Showcase card ${card.id} still uses legacy demo image`);
+    }
+    if (card.id === 'showcase-new-arrivals') {
+      assert.equal(card.image, '/assets/aistudio/image_eaf8532c.png');
+    }
+  }
+
+  const trackPants = PRODUCTS.find((p) => p.id === 'tf-060')!;
+  const creamCart = addToCartState([], {
+    product: trackPants,
     size: 'M',
-    color: 'Warm Stone',
+    color: 'Chalk Cream',
     quantity: 1,
   });
-  assert.equal(stoneCart.items[0].color, 'Warm Stone');
-  assert.ok(stoneCart.items[0].image.includes('stone_tee_front'));
+  assert.equal(creamCart.items[0].color, 'Chalk Cream');
+  assert.ok(creamCart.items[0].image.includes('0a105192a21957e481555722f1e8b3f6_c707c03b.jpg'));
 
   const priceBuckets = ['under-1500', '1500-2500', 'over-2500'] as const;
   for (const priceRange of priceBuckets) {
@@ -240,13 +273,36 @@ test('every product color variant resolves valid front/back views, cart color im
       if (priceRange === '1500-2500') assert.ok(item.price >= 1500 && item.price <= 2500);
       if (priceRange === 'over-2500') assert.ok(item.price > 2500);
     }
-    const qs = buildShopQueryString({ category: "Men's Collection", priceRange, sortBy: 'price-desc' });
-    assert.deepEqual(parseShopQueryParams(qs), {
-      category: "Men's Collection",
-      searchQuery: '',
-      priceRange,
-      sortBy: 'price-desc',
-    });
   }
 });
 
+test('category taxonomy has zero empty categories, exact counts, subcategory search, and URL persistence', () => {
+  for (const cat of ALL_VALID_FILTER_CATEGORIES) {
+    const count = getCategoryProductCount(PRODUCTS, cat);
+    assert.ok(count >= 1, `Expected category "${cat}" to have at least 1 product, got ${count}`);
+  }
+
+  assert.equal(getCategoryProductCount(PRODUCTS, 'All'), 71);
+  assert.equal(getCategoryProductCount(PRODUCTS, "Men's Collection"), 71);
+  assert.equal(getCategoryProductCount(PRODUCTS, 'T-Shirts'), 18);
+  assert.equal(getCategoryProductCount(PRODUCTS, 'Oversized Tees'), 6);
+  assert.equal(getCategoryProductCount(PRODUCTS, 'Essential Tees'), 2);
+  assert.equal(getCategoryProductCount(PRODUCTS, 'Graphic Tees'), 10);
+  assert.equal(getCategoryProductCount(PRODUCTS, 'Shirts'), 17);
+  assert.equal(getCategoryProductCount(PRODUCTS, 'Casual Shirts'), 11);
+  assert.equal(getCategoryProductCount(PRODUCTS, 'Overshirts'), 6);
+  assert.equal(getCategoryProductCount(PRODUCTS, 'Polo Shirts'), 8);
+  assert.equal(getCategoryProductCount(PRODUCTS, 'Hoodies & Sweatshirts'), 12);
+  assert.equal(getCategoryProductCount(PRODUCTS, 'Jackets'), 4);
+  assert.equal(getCategoryProductCount(PRODUCTS, 'Pants & Trousers'), 12);
+
+  const overshirtSearch = filterAndSortProducts(PRODUCTS, { searchQuery: 'Overshirts' });
+  assert.equal(overshirtSearch.length, 6);
+
+  for (const cat of ALL_VALID_FILTER_CATEGORIES) {
+    const qs = buildShopQueryString({ category: cat, sortBy: 'newest' });
+    const parsed = parseShopQueryParams(qs);
+    assert.equal(parsed.category, cat);
+    assert.equal(parsed.sortBy, 'newest');
+  }
+});

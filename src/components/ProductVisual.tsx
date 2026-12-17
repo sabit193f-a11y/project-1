@@ -80,6 +80,7 @@ export function ProductVisual({
     if (side === 'back') {
       return (
         <div
+          data-protected-media="true"
           className={`relative w-full h-full bg-theme-studio-svg flex items-center justify-center overflow-hidden transition-colors duration-300 ${className}`}
         >
           <svg
@@ -136,7 +137,10 @@ export function ProductVisual({
     }
 
     return (
-      <div className={`relative w-full h-full bg-theme-studio-svg flex items-center justify-center overflow-hidden transition-colors duration-300 ${className}`}>
+      <div
+        data-protected-media="true"
+        className={`relative w-full h-full bg-theme-studio-svg flex items-center justify-center overflow-hidden transition-colors duration-300 ${className}`}
+      >
         <svg
           viewBox="0 0 400 400"
           className="w-[84%] h-[84%] drop-shadow-[0_18px_28px_rgba(0,0,0,0.16)]"
@@ -224,6 +228,7 @@ export function ProductVisual({
     if (side === 'back') {
       return (
         <div
+          data-protected-media="true"
           className={`relative w-full h-full bg-theme-studio-svg flex items-center justify-center overflow-hidden transition-colors duration-300 ${className}`}
         >
           <svg
@@ -267,7 +272,10 @@ export function ProductVisual({
     }
 
     return (
-      <div className={`relative w-full h-full bg-theme-studio-svg flex items-center justify-center overflow-hidden transition-colors duration-300 ${className}`}>
+      <div
+        data-protected-media="true"
+        className={`relative w-full h-full bg-theme-studio-svg flex items-center justify-center overflow-hidden transition-colors duration-300 ${className}`}
+      >
         <svg
           viewBox="0 0 400 400"
           className="w-[84%] h-[84%] drop-shadow-[0_18px_28px_rgba(0,0,0,0.16)]"
@@ -321,12 +329,16 @@ export function ProductVisual({
   }
 
   return (
-    <div className={`relative w-full h-full bg-theme-studio overflow-hidden transition-colors duration-300 ${className}`}>
+    <div
+      data-protected-media="true"
+      className={`relative w-full h-full bg-theme-studio overflow-hidden transition-colors duration-300 ${className}`}
+    >
       <img
         src={src}
         alt={alt}
         loading={loading}
         decoding="async"
+        draggable={false}
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}
         className={`w-full h-full ${imageClassName} ${

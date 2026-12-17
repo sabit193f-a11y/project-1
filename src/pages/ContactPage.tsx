@@ -63,7 +63,7 @@ export function ContactPage() {
                     <span className="block text-xs uppercase tracking-[0.14em] text-theme-muted">
                       Address
                     </span>
-                    <span className="font-medium text-theme-text">{BRAND_INFO.address}</span>
+                    <span className="font-medium text-theme-text select-text">{BRAND_INFO.address}</span>
                   </div>
                 </div>
 
@@ -75,7 +75,7 @@ export function ContactPage() {
                     </span>
                     <a
                       href={BRAND_INFO.phoneTel}
-                      className="font-mono font-medium text-theme-text hover:underline"
+                      className="font-mono font-medium text-theme-text hover:underline select-text"
                     >
                       {BRAND_INFO.phoneDisplay}
                     </a>
@@ -92,7 +92,7 @@ export function ContactPage() {
                       href={BRAND_INFO.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-mono font-medium text-theme-text hover:underline"
+                      className="font-mono font-medium text-theme-text hover:underline select-text"
                     >
                       {BRAND_INFO.phoneDisplay}
                     </a>
@@ -150,7 +150,7 @@ export function ContactPage() {
                     Inquiry Ready
                   </h3>
                 </div>
-                <p className="text-sm text-theme-text-secondary">
+                <p className="text-sm text-theme-text-secondary select-text">
                   Thank you, <strong>{name}</strong>. For the fastest response from our store team, send your inquiry directly on WhatsApp or call {BRAND_INFO.phoneDisplay}.
                 </p>
                 <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
@@ -258,7 +258,7 @@ export function ContactPage() {
               <p className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.2em] text-theme-muted">
                 Store Location
               </p>
-              <h2 className="mt-1 font-display text-lg sm:text-xl font-bold uppercase text-theme-text">
+              <h2 className="mt-1 font-display text-lg sm:text-xl font-bold uppercase text-theme-text select-text">
                 {BRAND_INFO.address}
               </h2>
             </div>

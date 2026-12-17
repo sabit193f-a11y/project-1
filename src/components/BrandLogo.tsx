@@ -29,6 +29,8 @@ export function BrandLogo({
           width={512}
           height={512}
           decoding="async"
+          draggable={false}
+          data-protected-media="true"
           referrerPolicy="no-referrer"
           className="object-contain select-none transition-opacity duration-300"
         />
@@ -45,6 +47,8 @@ export function BrandLogo({
           width={512}
           height={512}
           decoding="async"
+          draggable={false}
+          data-protected-media="true"
           referrerPolicy="no-referrer"
           className="h-full w-full object-contain scale-[1.28] select-none transition-opacity duration-300"
         />

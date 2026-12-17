@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { useAnimatedVisibility } from './hooks/useAnimatedVisibility';
+import { useContentProtection } from './hooks/useContentProtection';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
@@ -16,6 +17,7 @@ import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 
 function StorefrontShell() {
+  useContentProtection();
   const { page, routeKey, transitionPhase, transitionDirection, toastMessage } = useStore();
   const [renderedToast, setRenderedToast] = useState<string | null>(toastMessage);
   const { shouldRender: showToastEl, isClosing: isToastClosing } = useAnimatedVisibility(

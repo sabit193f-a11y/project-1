@@ -71,7 +71,7 @@ export function SearchModal() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search t-shirts, shirts, hoodies, outfits..."
+            placeholder="Search t-shirts, shirts, polos, hoodies, jackets..."
             className="w-full h-12 sm:h-14 px-3 text-base sm:text-sm bg-transparent text-theme-text placeholder:text-theme-muted focus:outline-none"
           />
           <button
@@ -137,12 +137,13 @@ export function SearchModal() {
                   <div className="flex-1 min-w-0">
                     <p className="text-[11px] uppercase tracking-[0.14em] text-theme-muted">
                       {item.category}
+                      {item.subcategory ? ` · ${item.subcategory}` : ''}
                     </p>
-                    <p className="font-display text-sm font-semibold text-theme-text truncate">
+                    <p className="font-display text-sm font-semibold text-theme-text truncate select-text">
                       {item.name}
                     </p>
                   </div>
-                  <span className="font-mono text-sm font-medium text-theme-text tabular-nums shrink-0">
+                  <span className="font-mono text-sm font-medium text-theme-text tabular-nums shrink-0 select-text">
                     {formatBDT(item.price)}
                   </span>
                 </button>

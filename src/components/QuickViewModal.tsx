@@ -55,7 +55,7 @@ export function QuickViewModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={`Quick view ${activeProduct.name}`}
@@ -68,7 +68,7 @@ export function QuickViewModal() {
       />
       <div
         data-lenis-prevent
-        className={`relative z-10 w-full max-w-3xl bg-theme-bg text-theme-text border border-theme-border shadow-2xl overflow-hidden max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto overscroll-contain transition-colors duration-300 ${
+        className={`relative z-10 w-full max-w-3xl bg-theme-bg text-theme-text border-t sm:border border-theme-border shadow-2xl overflow-hidden max-h-[90dvh] sm:max-h-[90vh] overflow-y-auto overscroll-contain transition-colors duration-300 ${
           isClosing ? 'animate-modal-out' : 'animate-modal-in'
         }`}
       >
@@ -82,12 +82,14 @@ export function QuickViewModal() {
         </button>
 
         <div className="grid grid-cols-1 md:grid-cols-2">
-          <div className="aspect-[4/3] md:aspect-square bg-theme-studio transition-colors duration-300">
+          <div className="h-[28dvh] min-h-[176px] sm:h-auto sm:min-h-0 sm:aspect-[4/3] md:aspect-square bg-theme-studio transition-colors duration-300">
             <ProductFlipPreview
               product={activeProduct}
               side={previewSide}
               colorName={selectedColor}
               loading="eager"
+              stageClassName="h-full md:h-auto md:aspect-square"
+              imageClassName="object-contain md:object-cover"
               onToggleSide={() =>
                 setPreviewSide((prev) => togglePreviewSide(prev))
               }
@@ -98,16 +100,23 @@ export function QuickViewModal() {
             />
           </div>
 
-          <div className="p-4 sm:p-8 flex flex-col justify-between bg-theme-surface transition-colors duration-300">
+          <div className="p-4 pb-0 sm:p-8 flex flex-col justify-between bg-theme-surface transition-colors duration-300">
             <div>
-              <p className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.18em] text-theme-muted">
+              <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-theme-muted">
                 {activeProduct.category}
               </p>
-              <h2 className="mt-1 sm:mt-1.5 font-display text-xl sm:text-2xl font-bold text-theme-text leading-tight">
-                {activeProduct.name}
-              </h2>
+              <div className="mt-1 sm:mt-1.5 flex items-baseline justify-between gap-3 sm:block">
+                <h2 className="font-display text-lg sm:text-2xl font-bold text-theme-text leading-tight select-text">
+                  {activeProduct.name}
+                </h2>
+                <div className="shrink-0 sm:hidden font-mono tabular-nums select-text">
+                  <span className="text-base font-bold text-theme-text">
+                    {formatBDT(activeProduct.price)}
+                  </span>
+                </div>
+              </div>
 
-              <div className="mt-3 flex items-baseline gap-3 font-mono tabular-nums">
+              <div className="hidden sm:flex mt-3 items-baseline gap-3 font-mono tabular-nums select-text">
                 <span className="text-xl font-semibold text-theme-text">
                   {formatBDT(activeProduct.price)}
                 </span>
@@ -118,13 +127,13 @@ export function QuickViewModal() {
                 )}
               </div>
 
-              <p className="mt-4 text-sm text-theme-text-secondary leading-relaxed">
+              <p className="hidden sm:block mt-4 text-sm text-theme-text-secondary leading-relaxed select-text">
                 {activeProduct.description}
               </p>
 
               {/* Color Selector */}
-              <div className="mt-5">
-                <span className="block text-xs uppercase tracking-[0.14em] text-theme-muted mb-2">
+              <div className="mt-3.5 sm:mt-5">
+                <span className="block text-xs uppercase tracking-[0.14em] text-theme-muted mb-1.5 sm:mb-2 select-text">
                   Color: <strong className="text-theme-text">{selectedColor}</strong>
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -136,14 +145,14 @@ export function QuickViewModal() {
                         type="button"
                         onClick={() => setSelectedColor(color.name)}
                         aria-pressed={active}
-                        className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs border transition-colors duration-300 ${
+                        className={`inline-flex items-center gap-2 min-h-[40px] sm:min-h-0 px-3 py-1.5 text-xs border transition-colors duration-300 select-text ${
                           active
                             ? 'border-theme-accent bg-theme-accent text-theme-accent-fg'
                             : 'border-theme-border-strong bg-theme-input text-theme-text hover:border-theme-text'
                         }`}
                       >
                         <span
-                          className="h-3 w-3 rounded-full border border-theme-border-strong"
+                          className="h-3.5 w-3.5 sm:h-3 sm:w-3 rounded-full border border-theme-border-strong"
                           style={{ backgroundColor: color.hex }}
                         />
                         {color.name}
@@ -155,12 +164,12 @@ export function QuickViewModal() {
 
               {/* Size Selector */}
               {activeProduct.requiresSize && (
-                <div className="mt-5">
-                  <div className="flex items-center justify-between mb-2">
+                <div className="mt-4 sm:mt-5">
+                  <div className="flex items-center justify-between mb-1.5 sm:mb-2">
                     <span className="text-xs uppercase tracking-[0.14em] text-theme-muted">
                       Select Size <span className="text-theme-danger">*</span>
                     </span>
-                    <span className="text-[11px] text-theme-muted">{activeProduct.fit}</span>
+                    <span className="text-[11px] text-theme-muted select-text">{activeProduct.fit}</span>
                   </div>
                   <div className="grid grid-cols-4 gap-2">
                     {activeProduct.sizes.map((size) => {
@@ -174,7 +183,7 @@ export function QuickViewModal() {
                             setError(null);
                           }}
                           aria-pressed={active}
-                          className={`h-11 sm:h-10 font-mono text-xs font-medium border transition-colors duration-300 ${
+                          className={`h-11 sm:h-10 font-mono text-xs font-medium border transition-colors duration-300 select-text ${
                             active
                               ? 'bg-theme-accent text-theme-accent-fg border-theme-accent'
                               : 'bg-theme-input text-theme-text border-theme-border-strong hover:border-theme-text'
@@ -189,13 +198,13 @@ export function QuickViewModal() {
               )}
 
               {error && (
-                <p className="mt-3 text-xs font-medium text-theme-danger animate-section-fade" role="alert">
+                <p className="mt-2.5 sm:mt-3 text-xs font-medium text-theme-danger animate-section-fade" role="alert">
                   {error}
                 </p>
               )}
 
               {/* Quantity */}
-              <div className="mt-5 flex items-center gap-4">
+              <div className="mt-4 sm:mt-5 flex items-center justify-between sm:justify-start gap-4">
                 <span className="text-xs uppercase tracking-[0.14em] text-theme-muted">
                   Quantity
                 </span>
@@ -223,7 +232,7 @@ export function QuickViewModal() {
               </div>
             </div>
 
-            <div className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-theme-border space-y-2.5">
+            <div className="sticky bottom-0 z-10 -mx-4 px-4 sm:static sm:mx-0 sm:px-0 mt-4 sm:mt-6 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:pt-5 sm:pb-0 border-t border-theme-border bg-theme-surface/96 backdrop-blur-md sm:bg-transparent sm:backdrop-blur-none space-y-2 sm:space-y-2.5">
               <button
                 type="button"
                 onClick={handleAdd}
@@ -237,7 +246,7 @@ export function QuickViewModal() {
                 onClick={() =>
                   navigateTo('product', { productSlug: activeProduct.slug })
                 }
-                className="w-full h-11 sm:h-10 px-4 border border-theme-border-strong text-theme-text text-[11px] sm:text-xs font-medium tracking-[0.14em] sm:tracking-[0.16em] uppercase flex items-center justify-center gap-2 hover:bg-theme-surface-hover transition-colors duration-300"
+                className="w-full h-10 px-4 border border-theme-border-strong text-theme-text text-[11px] sm:text-xs font-medium tracking-[0.14em] sm:tracking-[0.16em] uppercase flex items-center justify-center gap-2 hover:bg-theme-surface-hover transition-colors duration-300"
               >
                 VIEW FULL DETAILS
                 <ArrowRight className="h-3.5 w-3.5 shrink-0" />

@@ -30,11 +30,21 @@ export function ProductFlipPreview({
   stageClassName = 'aspect-square',
   imageClassName = 'object-cover',
 }: ProductFlipPreviewProps) {
-  const isFlipped = side === 'back';
   const backAvailable = hasProductBackView(product, colorName);
+  const isFlipped = backAvailable && side === 'back';
+  const effectiveSide: PreviewSide = backAvailable ? side : 'front';
   const frontSrc = getProductSideImage(product, 'front', colorName) || product.image;
   const backSrc = getProductSideImage(product, 'back', colorName);
-  const hintLabel = getPreviewHintLabel(side);
+  const hintLabel = getPreviewHintLabel(effectiveSide);
+  const resolvedImageClassName = `${imageClassName} ${product.imagePosition || 'object-center'}`.trim();
+
+  const handleStageClick = () => {
+    if (backAvailable) {
+      onToggleSide();
+    } else if (onOpenZoom) {
+      onOpenZoom('front');
+    }
+  };
 
   return (
     <div
@@ -42,10 +52,14 @@ export function ProductFlipPreview({
     >
       <button
         type="button"
-        onClick={onToggleSide}
-        aria-pressed={isFlipped}
-        aria-label={`${product.name} ${side} view. ${hintLabel}`}
-        data-preview-side={side}
+        onClick={handleStageClick}
+        aria-pressed={backAvailable ? isFlipped : undefined}
+        aria-label={
+          backAvailable
+            ? `${product.name} ${effectiveSide} view. ${hintLabel}`
+            : `${product.name} studio preview${onOpenZoom ? '. Click to zoom' : ''}`
+        }
+        data-preview-side={effectiveSide}
         className="block w-full h-full text-left cursor-pointer flip-perspective focus-visible:outline-2 focus-visible:outline-theme-text"
       >
         {/* 3D Horizontal Flip Stage (500ms smooth transition) */}
@@ -63,7 +77,7 @@ export function ProductFlipPreview({
               side="front"
               colorName={colorName}
               loading={loading}
-              imageClassName={imageClassName}
+              imageClassName={resolvedImageClassName}
               disableHoverZoom
             />
           </div>
@@ -82,7 +96,7 @@ export function ProductFlipPreview({
                 side="back"
                 colorName={colorName}
                 loading={loading}
-                imageClassName={imageClassName}
+                imageClassName={resolvedImageClassName}
                 disableHoverZoom
               />
             ) : (
@@ -105,15 +119,15 @@ export function ProductFlipPreview({
         aria-hidden="true"
         className="pointer-events-none absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-10 bg-theme-overlay text-theme-text border border-theme-border px-2 sm:px-2.5 py-1 font-mono text-[9px] sm:text-[10px] font-semibold tracking-[0.14em] sm:tracking-[0.16em] uppercase transition-colors duration-300"
       >
-        {side === 'front' ? 'FRONT VIEW' : 'BACK VIEW'}
+        {backAvailable ? (effectiveSide === 'front' ? 'FRONT VIEW' : 'BACK VIEW') : 'STUDIO VIEW'}
       </span>
 
       {/* Fullscreen Zoom Trigger (Top-Right) */}
       {onOpenZoom && (
         <button
           type="button"
-          onClick={() => onOpenZoom(side)}
-          aria-label={`Zoom ${product.name} ${side} view`}
+          onClick={() => onOpenZoom(effectiveSide)}
+          aria-label={`Zoom ${product.name} ${effectiveSide} view`}
           className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-20 min-h-[36px] sm:min-h-0 inline-flex items-center gap-1.5 bg-theme-overlay text-theme-text border border-theme-border px-2.5 py-1.5 font-mono text-[9.5px] sm:text-[10px] font-semibold tracking-[0.12em] sm:tracking-[0.14em] uppercase hover:bg-theme-accent hover:text-theme-accent-fg transition-colors duration-300 shadow-xs"
         >
           <ZoomIn className="h-3.5 w-3.5" strokeWidth={2} />
@@ -121,19 +135,21 @@ export function ProductFlipPreview({
         </button>
       )}
 
-      {/* Interactive Flip Hint (Bottom-Right) */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 z-10 max-w-[calc(100%-20px)] inline-flex items-center gap-1.5 bg-theme-overlay text-theme-text border border-theme-border px-2 sm:px-2.5 py-1 sm:py-1.5 font-mono text-[9px] sm:text-[10px] font-semibold tracking-[0.1em] sm:tracking-[0.14em] uppercase transition-colors duration-300 group-hover/flip:bg-theme-accent group-hover/flip:text-theme-accent-fg"
-      >
-        <RotateCw
-          className={`h-3 w-3 shrink-0 transition-transform duration-500 ${
-            isFlipped ? 'rotate-180' : ''
-          }`}
-          strokeWidth={2}
-        />
-        <span className="truncate">{hintLabel}</span>
-      </span>
+      {/* Interactive Flip Hint (Bottom-Right) — shown only when dedicated back view exists */}
+      {backAvailable && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 z-10 max-w-[calc(100%-20px)] inline-flex items-center gap-1.5 bg-theme-overlay text-theme-text border border-theme-border px-2 sm:px-2.5 py-1 sm:py-1.5 font-mono text-[9px] sm:text-[10px] font-semibold tracking-[0.1em] sm:tracking-[0.14em] uppercase transition-colors duration-300 group-hover/flip:bg-theme-accent group-hover/flip:text-theme-accent-fg"
+        >
+          <RotateCw
+            className={`h-3 w-3 shrink-0 transition-transform duration-500 ${
+              isFlipped ? 'rotate-180' : ''
+            }`}
+            strokeWidth={2}
+          />
+          <span className="truncate">{hintLabel}</span>
+        </span>
+      )}
     </div>
   );
 }

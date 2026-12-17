@@ -4,6 +4,7 @@ import { CATEGORY_SHOWCASE, PRODUCTS } from '../data/products';
 import { useStore } from '../context/StoreContext';
 import { BrandLogo } from '../components/BrandLogo';
 import { ProductCard } from '../components/ProductCard';
+import { ProductVisual } from '../components/ProductVisual';
 
 const BENEFIT_ICONS = {
   quality: ShieldCheck,
@@ -20,7 +21,7 @@ export function HomePage() {
     <div className="bg-theme-bg text-theme-text transition-colors duration-300">
       {/* 1. HERO SECTION */}
       <section className="relative w-full bg-theme-hero text-theme-text border-b border-theme-border overflow-hidden transition-colors duration-300">
-        <div className="relative min-h-[460px] sm:min-h-[600px] lg:min-h-[660px] flex items-center">
+        <div className="relative min-h-[380px] sm:min-h-[600px] lg:min-h-[660px] flex items-center">
           {/* Background Urban Concrete Streetwear Photography */}
           <img
             src={BRAND_INFO.heroImage}
@@ -28,6 +29,8 @@ export function HomePage() {
             loading="eager"
             fetchPriority="high"
             decoding="async"
+            draggable={false}
+            data-protected-media="true"
             referrerPolicy="no-referrer"
             className="absolute inset-0 h-full w-full object-cover object-[72%_18%] sm:object-center"
           />
@@ -46,7 +49,7 @@ export function HomePage() {
             className="hidden lg:block absolute inset-0 bg-gradient-to-l from-[#F5F4F1]/75 via-transparent to-transparent dark:from-[#080808]/60 transition-colors duration-300"
           />
 
-          <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-24">
+          <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-24">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-12">
               <div className="max-w-xl animate-fade-up">
                 <p className="text-[10.5px] sm:text-xs font-medium tracking-[0.22em] sm:tracking-[0.26em] uppercase text-theme-text-secondary">
@@ -116,17 +119,33 @@ export function HomePage() {
               onClick={() => navigateTo('shop', { category: cat.category })}
               className="group relative aspect-[4/5] sm:aspect-[4/3] w-full overflow-hidden bg-theme-studio border border-theme-border text-left focus-visible:outline-theme-text transition-colors duration-300"
             >
-              <img
-                src={cat.image}
-                alt={cat.title}
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className={`h-full w-full object-cover ${cat.imagePosition || 'object-center'} brightness-95 contrast-105 transition-transform duration-500 ease-out group-hover:scale-105`}
-              />
+              {cat.visualVariant && cat.visualVariant !== 'photo' ? (
+                <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-105">
+                  <ProductVisual
+                    src={cat.image}
+                    alt={cat.title}
+                    title={cat.title}
+                    variant={cat.visualVariant}
+                    colorName={cat.colorName}
+                    loading="lazy"
+                    disableHoverZoom
+                  />
+                </div>
+              ) : (
+                <img
+                  src={cat.image}
+                  alt={cat.title}
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                  data-protected-media="true"
+                  referrerPolicy="no-referrer"
+                  className={`h-full w-full object-cover ${cat.imagePosition || 'object-center'} brightness-95 contrast-105 transition-transform duration-500 ease-out group-hover:scale-105`}
+                />
+              )}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent transition-opacity duration-300 group-hover:from-black/90"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent transition-opacity duration-300 group-hover:from-black/90"
               />
               <div className="absolute inset-x-0 bottom-0 p-3 sm:p-5 text-white">
                 <h3 className="font-display text-sm sm:text-lg font-bold tracking-[0.06em] sm:tracking-[0.08em] uppercase leading-tight">
@@ -172,21 +191,25 @@ export function HomePage() {
             </div>
 
             {/* Center Editorial Portrait */}
-            <div className="lg:col-span-5 relative w-full aspect-[4/3] sm:aspect-auto sm:min-h-[420px] overflow-hidden bg-theme-studio">
+            <div className="lg:col-span-5 relative w-full max-w-[440px] lg:max-w-none mx-auto aspect-[3/4] overflow-hidden bg-theme-studio">
               <img
                 src={BRAND_INFO.editorialArrivalsImage}
-                alt="TWINS FASHION New Arrivals lookbook model seated on concrete steps"
+                alt="TWINS FASHION Men's Style editorial magazine cover featuring denim lookbook"
+                width={735}
+                height={1041}
                 loading="lazy"
                 decoding="async"
+                draggable={false}
+                data-protected-media="true"
                 referrerPolicy="no-referrer"
-                className="h-full w-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
+                className="h-full w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
               />
             </div>
 
             {/* Right Secondary Brand Message & Official Emblem */}
-            <div className="lg:col-span-3 py-8 sm:py-16 lg:pl-10 flex flex-row sm:flex-col justify-between sm:justify-center items-center sm:items-start lg:items-end lg:text-right gap-4 sm:gap-0">
+            <div className="lg:col-span-3 py-5 sm:py-16 lg:pl-10 flex flex-row sm:flex-col justify-between sm:justify-center items-center sm:items-start lg:items-end lg:text-right gap-4 sm:gap-0">
               <div>
-                <p className="font-display text-base sm:text-xl font-bold tracking-[0.12em] uppercase text-theme-text leading-snug">
+                <p className="font-display text-sm sm:text-xl font-bold tracking-[0.12em] uppercase text-theme-text leading-snug">
                   SAME CONFIDENCE.
                   <br />
                   NEW STYLE.
@@ -195,7 +218,7 @@ export function HomePage() {
                 </p>
                 <div className="hidden sm:block my-5 h-[1px] w-16 bg-theme-border-strong" />
               </div>
-              <div className="w-20 h-20 sm:w-28 sm:h-28 shrink-0 overflow-hidden">
+              <div className="w-16 h-16 sm:w-28 sm:h-28 shrink-0 overflow-hidden">
                 <BrandLogo
                   tone="auto"
                   variant="full"
@@ -209,20 +232,20 @@ export function HomePage() {
 
       {/* 4. BRAND BENEFITS SECTION */}
       <section className="bg-theme-surface dark:bg-theme-surface-subtle border-b border-theme-border transition-colors duration-300">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-8">
+        <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 py-6 sm:py-12">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-8">
             {STORE_BENEFITS.map((benefit) => {
               const Icon = BENEFIT_ICONS[benefit.id];
               return (
-                <div key={benefit.id} className="flex items-start gap-3.5 sm:gap-4">
-                  <div className="h-10 w-10 shrink-0 border border-theme-border flex items-center justify-center text-theme-text transition-colors duration-300">
-                    <Icon className="h-5 w-5" strokeWidth={1.5} />
+                <div key={benefit.id} className="flex items-start gap-2.5 sm:gap-4">
+                  <div className="h-8 w-8 sm:h-10 sm:w-10 shrink-0 border border-theme-border flex items-center justify-center text-theme-text transition-colors duration-300">
+                    <Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={1.5} />
                   </div>
-                  <div>
-                    <h3 className="font-display text-xs font-bold tracking-[0.16em] uppercase text-theme-text">
+                  <div className="min-w-0">
+                    <h3 className="font-display text-[11px] sm:text-xs font-bold tracking-[0.12em] sm:tracking-[0.16em] uppercase text-theme-text">
                       {benefit.title}
                     </h3>
-                    <p className="mt-1 text-xs sm:text-sm text-theme-muted leading-relaxed">
+                    <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-sm text-theme-muted leading-snug sm:leading-relaxed">
                       {benefit.description}
                     </p>
                   </div>

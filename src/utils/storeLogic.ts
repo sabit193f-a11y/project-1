@@ -1,3 +1,4 @@
+import { ALL_VALID_FILTER_CATEGORIES } from '../data/categories';
 import {
   CartItem,
   CartTotals,
@@ -22,6 +23,41 @@ export interface FilterOptions {
   sortBy?: SortOption;
 }
 
+export function matchesProductCategory(
+  product: Product,
+  category: FilterCategory
+): boolean {
+  if (category === 'All') return true;
+  if (category === 'New Arrivals') {
+    return (
+      Boolean(product.isNewArrival) ||
+      product.category === 'New Arrivals' ||
+      product.tags.includes('New Arrivals')
+    );
+  }
+  if (category === 'Best Sellers') {
+    return Boolean(product.featured) || product.tags.includes('Best Sellers');
+  }
+  if (category === 'Sale / Discount') {
+    return (
+      Boolean(product.originalPrice && product.originalPrice > product.price) ||
+      product.tags.includes('Sale / Discount')
+    );
+  }
+  return (
+    product.category === category ||
+    product.subcategory === category ||
+    product.tags.includes(category)
+  );
+}
+
+export function getCategoryProductCount(
+  products: Product[],
+  category: FilterCategory
+): number {
+  return products.filter((product) => matchesProductCategory(product, category)).length;
+}
+
 export function filterAndSortProducts(
   products: Product[],
   options: FilterOptions = {}
@@ -36,16 +72,15 @@ export function filterAndSortProducts(
   const query = searchQuery.trim().toLowerCase();
 
   const filtered = products.filter((product) => {
-    if (category !== 'All') {
-      const matchesCategory =
-        product.category === category || product.tags.includes(category);
-      if (!matchesCategory) return false;
+    if (!matchesProductCategory(product, category)) {
+      return false;
     }
 
     if (query.length > 0) {
       const searchable = [
         product.name,
         product.category,
+        product.subcategory || '',
         product.description,
         product.fabric,
         ...product.tags,
@@ -300,13 +335,7 @@ export function getProductSideImage(
   return null;
 }
 
-const VALID_CATEGORIES: FilterCategory[] = [
-  'All',
-  "Men's Collection",
-  'T-Shirts',
-  'Shirts',
-  'New Arrivals',
-];
+const VALID_CATEGORIES: FilterCategory[] = ALL_VALID_FILTER_CATEGORIES;
 
 const VALID_PRICES: PriceRangeFilter[] = [
   'all',

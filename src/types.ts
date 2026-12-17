@@ -1,8 +1,28 @@
-export type ProductCategory =
-  | "Men's Collection"
+export type ProductSubcategory =
+  | 'Oversized Tees'
+  | 'Essential Tees'
+  | 'Graphic Tees'
+  | 'Casual Shirts'
+  | 'Overshirts';
+
+export type ApparelCategory =
   | 'T-Shirts'
   | 'Shirts'
-  | 'New Arrivals';
+  | 'Polo Shirts'
+  | 'Hoodies & Sweatshirts'
+  | 'Jackets'
+  | 'Pants & Trousers';
+
+export type MerchandisingCategory =
+  | "Men's Collection"
+  | 'New Arrivals'
+  | 'Best Sellers'
+  | 'Sale / Discount';
+
+export type ProductCategory =
+  | ApparelCategory
+  | MerchandisingCategory
+  | ProductSubcategory;
 
 export type FilterCategory = 'All' | ProductCategory;
 
@@ -26,6 +46,7 @@ export interface Product {
   slug: string;
   name: string;
   category: ProductCategory;
+  subcategory?: ProductSubcategory;
   tags: ProductCategory[];
   price: number;
   originalPrice?: number;
@@ -38,6 +59,7 @@ export interface Product {
   image: string;
   backImage?: string;
   gallery: string[];
+  imagePosition?: string;
   visualVariant?: VisualVariant;
   featured: boolean;
   isNewArrival?: boolean;
